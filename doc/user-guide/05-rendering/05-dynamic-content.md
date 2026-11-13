@@ -238,7 +238,7 @@ notwithstanding. It has two purposes:
 | text_color | String | No | Colour for text. Default is black. |
 | width | Integer | Yes | Swatch width in pixels. |
 
-!!! question *Colour* or *color*?
+!!! question "*Colour* or *color*?"
     The code and **docma** templates stick with `color`, because, well, that battle
     is lost. The user guide uses `colour` in descriptive text. Blame Webster for
     messing it up, not me.

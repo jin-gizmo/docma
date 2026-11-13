@@ -30,3 +30,6 @@ moto
 
 # Required for local multiplatform docker builds
 jindr
+
+# Checker for environmental requirements.
+jinreq

@@ -51,6 +51,8 @@ def renderer(
 class PdfBatch(CliCommand):
     """Render a batch of PDF documents from a single document template."""
 
+    help_ = 'Render a batch of PDF documents from a single document template.'
+
     # --------------------------------------------------------------------------
     def add_arguments(self) -> None:
         """Add arguments to the command handler."""

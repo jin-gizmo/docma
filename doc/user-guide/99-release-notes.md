@@ -1,9 +1,13 @@
 
 # Release Notes
 
-## Version 2
+## Version 3
 
-#### Version 2.3.0
+#### Version 3.0.0
+
+*   A breaking change was made to the URL fetcher system in
+    [WeasyPrint v70](https://github.com/Kozea/WeasyPrint/releases/tag/v70.0)/.
+    Thanks to Alex Boul for making the changes in docma to accommodate this.
 
 *   A new `completion` sub-command has been added to the docma CLI to generate
     command completion scripts for common shells (**zsh**, **bash** etc.).
@@ -11,6 +15,19 @@
 
 *   Start-up performance for the docma CLI has improved significantly thanks to
     switching to lazy imports on the big packages.
+
+*   Some incremental enhancements to the build process have been done. Type
+    `make` to see help. Examples include:
+
+        *   Better makefile help
+            (See [Makehelp](https://github.com/jin-gizmo/makehelp).
+        *   Addition of security scanning with [Trivy](https://trivy.dev).
+        *   Prequisites checking (See [req](https://github.com/jin-gizmo/req).
+        *   Improved support for upgrading the dev virtualenv.
+
+
+
+## Version 2
 
 #### Version 2.2.0
 

@@ -29,6 +29,7 @@ overlays:
 
 parameters:
   defaults:
+    locale: en_AU
     doc_location: local  # or http
     hello_who: world
     overlays:

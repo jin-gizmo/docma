@@ -31,6 +31,7 @@ overlays:
 
 parameters:
   defaults:
+    locale: en_AU
     overlays:
       grid:
         size: '1cm'
@@ -45,6 +46,10 @@ parameters:
       overlays:
         description: Control params for our simple grid overlays
         type: object
+      locale:
+        description: Locale
+        type: string
+        format: locale
 
 # PDF metadata. These, and only these, exact metadata items are supported.
 metadata:

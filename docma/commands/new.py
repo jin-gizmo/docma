@@ -22,6 +22,8 @@ from .__common__ import CliCommand
 class New(CliCommand):
     """Create a new docma template source directory."""
 
+    help_ = 'Create a new docma template source directory.'
+
     # --------------------------------------------------------------------------
     def add_arguments(self) -> None:
         """Add arguments to the command handler."""

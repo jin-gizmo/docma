@@ -12,6 +12,8 @@ from .__common__ import CliCommand
 class Compile(CliCommand):
     """Compile a source directory into a document template."""
 
+    help_ = 'Compile a source directory into a document template.'
+
     # --------------------------------------------------------------------------
     def add_arguments(self) -> None:
         """Add arguments to the command handler."""

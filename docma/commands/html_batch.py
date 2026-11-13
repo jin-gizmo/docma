@@ -51,6 +51,8 @@ def renderer(
 class HtmlBatch(CliCommand):
     """Render a batch of HTML documents from a single document template."""
 
+    help_ = 'Render a batch of HTML documents from a single document template.'
+
     # --------------------------------------------------------------------------
     def add_arguments(self) -> None:
         """Add arguments to the command handler."""

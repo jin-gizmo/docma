@@ -15,6 +15,8 @@ from .__common__ import CliCommand
 class Info(CliCommand):
     """Print information about a document template."""
 
+    help_ = 'Print information about a document template.'
+
     # --------------------------------------------------------------------------
     def add_arguments(self) -> None:
         """Add arguments to the command handler."""

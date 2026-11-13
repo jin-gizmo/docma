@@ -44,5 +44,5 @@ def require(value: Any, message: str) -> Any:
     """Ensure a value is specified."""
 
     if not value:
-        raise Exception(message)
+        raise Exception(message or 'Missing value detected by "require"')
     return value

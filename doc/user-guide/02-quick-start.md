@@ -13,7 +13,7 @@ macOS is straightforward enough provided you have Python3.11+ and
     Assuming we have Python3.11+ and [Homebrew](https://brew.sh) installed:
 
     ```bash
-    brew install gtk+
+    brew install pango
 
     # Create a sandbox
     mkdir docma-quick-start

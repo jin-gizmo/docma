@@ -13,6 +13,8 @@ from .__common__ import CliCommand, add_rendering_param_args, marshal_rendering_
 class Render(CliCommand):
     """Render a document template to PDF."""
 
+    help_ = 'Render a document template to PDF.'
+
     # --------------------------------------------------------------------------
     def add_arguments(self) -> None:
         """Add arguments to the command handler."""

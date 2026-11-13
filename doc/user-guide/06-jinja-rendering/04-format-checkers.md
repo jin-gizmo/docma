@@ -71,7 +71,7 @@ properies:
 
 For example, consider a document template for a contract that requires
 parameters for customer email, contract start date, and customer Australian
-Business Number (ABN) to be specified: The relevant portion of the [template
+Business Number (ABN) to be specified. The relevant portion of the [template
 configuration file](#template-configuration-file) might look like this:
 
 ```yaml
@@ -115,8 +115,8 @@ the **docma** format checkers can also be used as Jinja tests, like so:
 {% endif %}
 ```
 
-When used as Jinja tests, none of the **docma** format checkers accept an arguments
-additional to the value being checked. 
+When used as Jinja tests, none of the **docma** format checkers accept any
+arguments additional to the value being checked.
 
 !!! note
     **Docma** can also be extended with Jinja tests that can accept additional
