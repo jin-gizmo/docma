@@ -222,7 +222,7 @@ class PluginRouter(MutableMapping[str, PluginType]):
         """Return number of loaded plugins."""
         return sum(1 for v in self._plugins.values() if v is not None)
 
-    def __contains__(self, key: str) -> bool:
+    def __contains__(self, key: object) -> bool:
         """
         Check if a plugin exists in the currently loaded plugins.
 
@@ -230,6 +230,8 @@ class PluginRouter(MutableMapping[str, PluginType]):
         which will hve a None plugin value. We have to ignore those.
 
         """
+        if not isinstance(key, str):
+            raise TypeError('Internal error: PluginRouter key must be a string')
         if (ckey := self._canonical(key)) in self._plugins:
             return self._plugins[ckey] is not None
 
@@ -396,6 +398,8 @@ class PackageResolver(PluginResolver):
             if not getattr(obj, '_plugin_types', set()) & self._plugin_types:
                 # This plugin is not a type of interest.
                 continue
+
+            names: Iterable
             for member in names:
                 fqname = f'{prefix}.{member}' if prefix else member
                 self._plugins[fqname] = obj

@@ -18,6 +18,8 @@ SHELL = os.path.basename(os.getenv('SHELL', 'bash'))
 class Info(CliCommand):
     """Generate the command line completion script."""
 
+    help_ = 'Add arguments to the command handler.'
+
     # --------------------------------------------------------------------------
     def add_arguments(self) -> None:
         """Add arguments to the command handler."""

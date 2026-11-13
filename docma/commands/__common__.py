@@ -42,7 +42,7 @@ class CliCommand(ABC):
 
     commands: dict[str, type[CliCommand]] = {}
     name = None  # Set by @register decorator for subclasses.
-    help_ = None  # Set by @register from first line of docstring.
+    help_ = None  # Must be set in subclasses.
 
     # --------------------------------------------------------------------------
     @classmethod
@@ -64,10 +64,8 @@ class CliCommand(ABC):
         def decorate(cmd: type[CliCommand]):
             """Register the command handler class."""
             cmd.name = name
-            try:
-                cmd.help_ = cmd.__doc__.splitlines()[0]
-            except (AttributeError, IndexError):
-                raise Exception(f'Class {cmd.__name__} must have a docstring')
+            if not hasattr(cmd, 'help_') or not cmd.help_:
+                raise Exception(f'Class {cmd.__name__} must have a help_ attribute')
             cls.commands[name] = cmd
             return cmd
 

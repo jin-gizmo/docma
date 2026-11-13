@@ -17,6 +17,7 @@ overlays:
 
 parameters:
   defaults:
+    locale: en_AU
     db:
       schema: docma
     overlays:
