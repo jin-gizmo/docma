@@ -1,0 +1,17 @@
+misconfigurations:
+  - id: DS-0026
+    paths:
+      - "test/**/*Dockerfile"
+    statement: No health check needed for test / builder images.
+  - id: DS-0001
+    paths:
+      - "test/**/*Dockerfile"
+    statement: "Not required for test: Specify a tag in the 'FROM' statement"
+  - id: DS-0002
+    paths:
+      - "test/**/*Dockerfile"
+    statement: "Not required for test: Specify at least 1 USER command in Dockerfile with non-root user as argument"
+  - id: DS-0026
+    paths:
+      - Dockerfile
+    statement: Add HEALTHCHECK instruction in your Dockerfile.

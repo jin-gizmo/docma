@@ -1,0 +1,16 @@
+scan:
+  skip-dirs:
+    - untracked
+    - venv*
+    - "**/venv*"
+
+license:
+  ignored:
+    # Oracle permissive licence
+    - UPL-1.0
+    - MIT
+    - Apache-2.0
+    - BSD-2-Clause
+    - BSD-3-Clause
+
+ignorefile: .trivyignore.yaml

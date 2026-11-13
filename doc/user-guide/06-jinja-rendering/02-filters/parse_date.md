@@ -25,7 +25,7 @@ API.
     Assuming locale is set to `en_AU`:
 
     ```jinja
-    {{ '1/9/2025' | parse_date) }} --> datetime.date(2025, 9, 1)
+    {{ '1/9/2025' | parse_date }} --> datetime.date(2025, 9, 1)
     ```
 
     Locale can be specified explicitly, if required:

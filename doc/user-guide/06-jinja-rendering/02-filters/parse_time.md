@@ -1,6 +1,8 @@
 #### Jinja Filter: parse_time
 
-Parse a date string into a [datetime.time](https://docs.python.org/3/library/datetime.html#datetime.time) instance.
+Parse a string into a
+[datetime.time](https://docs.python.org/3/library/datetime.html#datetime.time)
+instance.
 
 This is a [locale-aware](#locale-in-docma-templates) filter that provides an
 interface to the Babel
@@ -24,11 +26,11 @@ API.
     Assuming locale is set to `en_AU`:
 
     ```jinja
-    {{ '2:15 pm' | parse_time) }} --> datetime.time(14, 15)
+    {{ '2:15 pm' | parse_time }} --> datetime.time(14, 15)
     ```
 
     Locale can be specified explicitly, if required:
 
     ```jinja
-    {{ '1/9/2025' | parse_date(locale='en_US') }} --> datetime.date(2025, 1, 9)
+    {{ '2:15 pm'' | parse_time(locale='en_US') }} --> datetime.time(14, 15)
     ```

@@ -49,7 +49,7 @@ docma html -t my-template.zip -o my-doc.pdf --file parameters.yaml
 ### Command Line Completion
 
 !!! note
-    New in v8.3.0.
+    New in v3.0.0
 
 The **docma** CLI can produce command completion scripts for the most common
 shells (typically **zsh** or **bash**).

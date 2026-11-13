@@ -1,3 +1,22 @@
+# ex: cc=80,95
+
+SHELL:=/bin/bash
+
+repo_base=.
+
+include $(repo_base)/etc/make/help.mk
+
+# ------------------------------------------------------------------------------
+# Auto-help setup
+#
+#+ Welcome to **docma v$(DOCMA_VERSION)**. What do you want to make?
+
+#- For more information, consult the docma user guide $(_URL)
+#-
+#- Help brought to you by **MakeHelp** - https://github.com/jin-gizmo/makehelp.
+
+HELP_CATEGORY=Getting started
+
 
 PYTEST_WORKERS=auto
 # PYTEST_WORKERS=4
@@ -15,10 +34,11 @@ HIDDEN_PYTHON=$(shell \
 
 .PHONY: black help _venv_is_off _venv_is_on _venv update check doc spell test coverage
 
-DOCMA_VERSION=$(shell cat docma/VERSION)
+DOCMA_VERSION:=$(shell cat docma/VERSION)
 DOCMA_URL=https://github.com/jin-gizmo/docma
 DOCMA_SOURCE=https://github.com/jin-gizmo/docma.git
 DOCMA_DOC=https://jin-gizmo.github.io/docma
+_URL=\033]8;;$(DOCMA_DOC)\007$(DOCMA_DOC)\033]8;;\007
 
 # .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
 # Docker settings
@@ -31,45 +51,6 @@ BUILD_DATE=$(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 ifneq ($(registry),)
 REGISTRY=$(registry:%/=%)/
 endif
-
-# ------------------------------------------------------------------------------
-help:
-	@echo
-	@echo What do you want to make?  Available targets are:
-	@echo
-	@echo "[31mGetting started[0m"
-	@echo "   init:      Initialise / update the project (create venv etc.). Idempotent."
-	@echo "   help:      Print this help text."
-	@echo
-	@echo "[31mBuild / install targets[0m"
-	@echo "   all:       Combines pkg, docker and doc"
-	@echo "   docker:    Build a docker image with docma installed. Add registry=..."
-	@echo "              to specify the target registry. Use \"registry=\" to push to"
-	@echo "              Docker Hub. Defaults to \"$(registry)\" provided by jindr."
-	@echo "   pkg:       Build the Python package."
-	@echo "   pypi:      Upload the pkg to the \"$(pypi)\" PyPI server via twine. The"
-	@echo "              \"$(pypi)\" server must be defined in ~/.pypirc. Add pypi=..."
-	@echo "              to specify a different index server entry in ~/.pypirc."
-	@echo
-	@echo "[31mUser guide / documentation targets[0m"
-	@echo "   doc:       Make the user guide into consolidated markdown."
-	@echo "   preview:   Build and preview the mkdocs version of the user guide."
-	@echo "   publish:   Publish the user guide to GitHub pages (must be on master branch)."
-	@echo "   spell:     Spell check the user guide (requires aspell)."
-	@echo
-	@echo "[31mMiscellaneous targets[0m"
-	@echo "   black      Format the code using black."
-	@echo "   check:     Run some code checks (flake8 etc)."
-	@echo "   clean:     Remove generated components, fluff etc."
-	@echo "   count:     Do line counts on source code (needs tokei)."
-	@echo
-	@echo "[31mTesting targets[0m"
-	@echo "   coverage:  Run the unit tests and produce a coverage report."
-	@echo "   test:      Run the unit tests."
-	@echo "   start/up:  Start the docker containers providing test resources."
-	@echo "   stop/down: Stop the docker containers providing test resources."
-	@echo
-
 
 # ------------------------------------------------------------------------------
 # Check virtual environment is not active
@@ -115,18 +96,22 @@ _git:	.git
 	git config core.hooksPath etc/git-hooks
 
 # ------------------------------------------------------------------------------
+#:cat Getting started
+## Initialise / update the project (create venv etc.). Idempotent."
 init: 	_venv _git
 
-black:  _venv_is_on
-	black .
-	black $(HIDDEN_PYTHON)
 
-check:	_venv_is_on
-	etc/git-hooks/pre-commit --manual
+## Check software prequisites.
+req:	_venv_is_on
+	req install --optional req.yaml
 
+# ------------------------------------------------------------------------------
+#:cat Build / install targets
 
+## Combines *pkg*, *docker* and *doc*.
 all:	pkg docker doc
 
+## Build the Python package (source distribution).
 pkg:	_venv_is_on
 	@mkdir -p dist
 	python3 setup.py sdist --dist-dir dist
@@ -134,9 +119,17 @@ pkg:	_venv_is_on
 ~/.pypirc:
 	$(error You need to create $@ with an index-server section for "$(pypi)")
 
+## Upload the pkg to the `pypi` PyPI server via twine. The `pypi` server must be
+## defined in `~/.pypirc`. Add `pypi=...` to specify a different index server
+## entry in `~/.pypirc`.
+#:opt pypi
 pypi:	~/.pypirc pkg
 	twine upload -r "$(pypi)" "dist/docma-$(DOCMA_VERSION).tar.gz"
 
+## Build a docker image with docma installed. Add `registry=...`  to specify
+## the target registry. Use `registry=` to push to Docker Hub. Defaults to
+## `localhost:5001` provided by **jindr**.
+#:opt registry
 docker:	pkg
 	( \
 		[[ "$(registry)" == localhost:* ]] && jindr --registry "$(registry)" up ; \
@@ -156,29 +149,126 @@ docker:	pkg
 	)
 
 # ------------------------------------------------------------------------------
-# Documentation related targets
+#:cat User guide / documentation targets
+
+## Make the user guide into consolidated markdown.
+doc:
+
+## Spell check the user guide (requires **aspell**).
+spell:
+
+## Build and preview the mkdocs version of the user guide.
+preview:
+
+## Publish the user guide to GitHub pages (must be on master branch).
+publish:
+
 doc spell preview publish:
 	$(MAKE) -C doc $(MAKECMDGOALS) dist=$(abspath dist)
 
+## Update the TOC in `README.md`.
+toc:
+	@set -e ; \
+	tmp=$$(mktemp) ; \
+	z=1 ; \
+	trap '/bin/rm -f $$tmp; exit $$z' 0 ; \
+	etc/tocmark README.md > $$tmp || exit ; \
+	if cmp -s README.md $$tmp ; \
+	then \
+		echo "README.md already up to date" ; \
+	else \
+		cp README.md README.md.bak ; \
+		mv $$tmp README.md ; \
+		echo "README.md TOC updated" ; \
+	fi ; \
+	z=0
 
 # ------------------------------------------------------------------------------
-#  Test targets
+#:cat Miscellaneous targets
 
-coverage:
-	@mkdir -p dist/test
-	pytest --cov=. --cov-report html:dist/test/htmlcov -n "$(PYTEST_WORKERS)"
 
-test:
-	pytest -v -s -n "$(PYTEST_WORKERS)"
+## Upgrade the virtual environment with the latest Python packages. The default
+## upgrade strategy is `eager` but can be set to the **pip** default of 
+## `only-if-needed`, if necessary.
+#:opt strategy
+upgrade: strategy=eager
 
-start stop up down:
-	$(MAKE) -C test $(MAKECMDGOALS)
+upgrade: _venv_is_on
+	@( \
+		set -e ; \
+		for f in requirements*.txt ; \
+		do \
+			echo "🔵 $$f ..." ; \
+			python3 -m pip install -r "$$f" --upgrade --upgrade-strategy "$(strategy)" ; \
+		done ; \
+	)
 
+## Format the code using **black**.
+black:  _venv_is_on
+	black .
+	black $(HIDDEN_PYTHON)
+
+## Run some code checks (ruff, flake8 etc). This is the same as the pre-commit
+## checks.
+check:	_venv_is_on
+	etc/git-hooks/pre-commit --manual
+
+
+## Do line counts on source code (needs tokei).
+count:
+	tokei .
+
+## Remove generated components, fluff etc.
 clean:
 	$(RM) -r dist
 	docker system prune -f
 	docker volume prune -f
 	docker network prune -f
 
-count:
-	tokei .
+## Scan for security vulnerabilities. Includes *scan-py*, *scan-secrets* and
+## *scan-licences*.
+scan:	scan-py scan-secrets scan-licences
+
+scan-secrets:
+	@echo "🔵 $@"
+	trivy fs --scanners secret .
+
+# The noun has a "c" ffs. Sigh.
+scan-licenses: scan-licences
+
+scan-licences:
+	@echo "🔵 $@"
+	trivy fs --scanners license --license-full .
+
+scan-py:	_venv_is_on
+	@echo "🔵 $@"
+	@( \
+		tmp=$$(mktemp -d) ; \
+		trap '/bin/rm -rf "$$tmp"' 0 ; \
+		pip freeze > "$$tmp/requirements.txt" ; \
+		trivy fs --scanners vuln "$$tmp/requirements.txt" ; \
+	)
+
+
+
+
+# ------------------------------------------------------------------------------
+#:cat Testing targets
+
+## Run the unit tests and produce a coverage report.
+coverage:
+	@mkdir -p dist/test
+	pytest --cov=. --cov-report html:dist/test/htmlcov -n "$(PYTEST_WORKERS)"
+
+## Run the unit tests.
+test:
+	pytest -v -s -n "$(PYTEST_WORKERS)"
+
+## Start the docker containers providing test resources.
+start:
+
+## Stop the docker containers providing test resources.
+stop:
+
+start stop up down:
+	$(MAKE) -C test $(MAKECMDGOALS)

@@ -10,7 +10,7 @@ expected to have a value, but doesn't, rather than make assumptions.
 !!! info "Filter Signature"
 
     ```python
-    require(value: Any) -> Any
+    require(value: Any, message: str) -> Any
     ```
 
 !!! example
