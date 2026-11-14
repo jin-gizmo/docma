@@ -22,7 +22,7 @@ def relative_path(root: Path, path: Path | str) -> Path:
     """
     Ensure a relative path is contained within a root path.
 
-    This is a bit crude but is intented to make sure a path doesn't stray outside
+    This is a bit crude but is intended to make sure a path doesn't stray outside
     a given root using relative path trickery.
 
     :param root:        Root path.

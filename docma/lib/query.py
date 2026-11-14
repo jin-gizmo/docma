@@ -111,7 +111,10 @@ class DocmaQuerySpecification(BaseModel):
 
     # ------------------------------------------------------------------------------
     def prepare_query(
-        self, context: DocmaRenderContext, params: dict[str, Any] = None, paramstyle: str = 'format'
+        self,
+        context: DocmaRenderContext,
+        params: dict[str, Any] | None = None,
+        paramstyle: str = 'format',
     ) -> tuple[str, list] | tuple[str, dict[str, Any]]:
         """
         Prepare a query from a query specification.

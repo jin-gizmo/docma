@@ -32,7 +32,7 @@ def path_matches(path: Path, patterns: Iterable[str]) -> bool:
 
 
 # ------------------------------------------------------------------------------
-def deep_update_dict(*d: dict | None) -> dict:
+def deep_update_dict(*d: dict) -> dict:
     """
     Deep update dictionaries into the first one.
 
@@ -116,7 +116,7 @@ def dot_dict_set(d: dict[str, Any], key: str, value: Any) -> dict[str, Any]:
 
 
 # ------------------------------------------------------------------------------
-def datetime_pdf_format(dt: datetime = None) -> str:
+def datetime_pdf_format(dt: datetime | None = None) -> str:
     """
     Convert a timezone aware datetime object into PDF format.
 
@@ -141,8 +141,8 @@ def datetime_pdf_format(dt: datetime = None) -> str:
 # ------------------------------------------------------------------------------
 def html_to_pdf(
     html_src: str,
-    url_fetcher: URLFetcher = None,
-    font_config: FontConfiguration = None,
+    url_fetcher: URLFetcher | None = None,
+    font_config: FontConfiguration | None = None,
 ) -> PdfReader:
     """
     Convert HTML source to PDF.
@@ -228,7 +228,7 @@ def css_id(s: str) -> str:
 
 # ------------------------------------------------------------------------------
 @lru_cache
-def env_config(prefix: str, group: str) -> dict[str, str]:
+def env_config(prefix: str, group: str) -> dict[str, str | None]:
     """
     Read configuration from environment variables and dotenv.
 
@@ -299,7 +299,7 @@ class StoreNameValuePair(argparse.Action):
 
 # ------------------------------------------------------------------------------
 @lru_cache
-def load_font(name: str, size: int) -> ImageFont:
+def load_font(name: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     """Load a truetype font or the default font."""
 
     try:

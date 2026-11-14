@@ -153,8 +153,8 @@ def check_template_version_info(tpkg: PackageReader) -> None:
 def set_weasy_options(
     options: dict[str, Any],
     pkg_reader: PackageReader,
-    url_fetcher: URLFetcher = None,
-    font_config: FontConfiguration = None,
+    url_fetcher: URLFetcher | None = None,
+    font_config: FontConfiguration | None = None,
 ) -> None:
     """
     Load and validate weasyprint options for a template package.
@@ -580,7 +580,7 @@ def get_document_content(doc_name: str, context: DocmaRenderContext) -> bytes:
 def document_to_pdf(
     doc_name: str,
     context: DocmaRenderContext,
-    font_config: FontConfiguration = None,
+    font_config: FontConfiguration | None = None,
 ) -> PdfReader:
     """
     Render a single document to PDF.
@@ -654,7 +654,7 @@ def apply_overlay(
     overlay_id: str,
     config: dict[str, Any],
     context: DocmaRenderContext,
-    font_config: FontConfiguration = None,
+    font_config: FontConfiguration | None = None,
     over=False,
 ) -> None:
     """
@@ -753,8 +753,8 @@ def coalesce_docma_render_params(config, *d: dict[str, Any]) -> dict[str, Any]:
 def render_template_to_pdf(
     template_pkg_name: str,
     render_params: dict[str, Any],
-    watermark: Sequence[str] = None,
-    stamp: Sequence[str] = None,
+    watermark: Sequence[str] | None = None,
+    stamp: Sequence[str] | None = None,
     compression: int = 0,
 ) -> PdfWriter:
     """
@@ -773,7 +773,7 @@ def render_template_to_pdf(
 
     # ----------------------------------------
     def docma_data(
-        src_type: str, location: str, query: str = None, params: dict[str, Any] = None
+        src_type: str, location: str, query: str | None = None, params: dict[str, Any] | None = None
     ) -> list[dict[str, Any]]:
         """Provide the Jinja renderer with access to the data providers subsystem."""
         if not render_params:
@@ -902,7 +902,7 @@ def render_template_to_html(
 
     # ----------------------------------------
     def docma_data(
-        src_type: str, location: str, query: str = None, params: dict[str, Any] = None
+        src_type: str, location: str, query: str | None = None, params: dict[str, Any] | None = None
     ) -> list[dict[str, Any]]:
         """Provide the Jinja renderer with access to the data providers subsystem."""
         if not render_params:

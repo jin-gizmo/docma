@@ -25,8 +25,6 @@
         *   Prequisites checking (See [req](https://github.com/jin-gizmo/req).
         *   Improved support for upgrading the dev virtualenv.
 
-
-
 ## Version 2
 
 #### Version 2.2.0

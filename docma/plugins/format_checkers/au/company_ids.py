@@ -11,10 +11,9 @@ ACN_WEIGHTS = (8, 7, 6, 5, 4, 3, 2, 1)
 
 # ------------------------------------------------------------------------------
 @format_checker('ABN')
-def is_abn(value: str) -> bool:
+def is_abn(value: str | int) -> bool:
     """Check if a string is a valid ABN."""
 
-    print('FROG', type(value))
     if isinstance(value, int):
         value = str(value)
     try:
@@ -40,5 +39,5 @@ def is_acn(value: str | int) -> bool:
         return False
     if len(digits) != 9:
         return False
-    remainder = sum(d * w for d, w in zip(digits, ACN_WEIGHTS, strict=False)) % 10
+    remainder = sum(d * w for d, w in zip(digits[:8], ACN_WEIGHTS, strict=True)) % 10
     return (10 - remainder) % 10 == digits[-1]

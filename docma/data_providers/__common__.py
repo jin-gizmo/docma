@@ -95,7 +95,9 @@ class DataSourceSpec:
 
     """
 
-    def __init__(self, src_type: str, location: str, query: str = None, target: str = None):
+    def __init__(
+        self, src_type: str, location: str, query: str | None = None, target: str | None = None
+    ):
         """Initialise a data source specification."""
 
         if not all((src_type, location)):

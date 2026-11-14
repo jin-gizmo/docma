@@ -53,9 +53,9 @@ PHONE_NUMBER_FORMATS: dict[str, int] = {
 def phone(
     ctx: jinja2.runtime.Context,
     number: str,
-    region: str = None,
+    region: str | None = None,
     *,
-    format: str = None,  # noqa A002
+    format: str | None = None,  # noqa A002
 ):
     """
     Format a phone number.
@@ -101,7 +101,11 @@ def phone(
 
 # ------------------------------------------------------------------------------
 def _phone(
-    ctx: jinja2.runtime.Context, number: str, region: str = None, *, phone_number_format: int = None
+    ctx: jinja2.runtime.Context,
+    number: str,
+    region: str | None = None,
+    *,
+    phone_number_format: int | None = None,
 ):
     """Format a phone number."""
 

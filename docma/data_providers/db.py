@@ -110,7 +110,10 @@ def postgress_connect(conn_info: ConnectionInfo) -> pg8000.Connection:
 # ------------------------------------------------------------------------------
 @data_provider('postgres')
 def postgres_loader(
-    data_src: DataSourceSpec, context: DocmaRenderContext, params: dict[str, Any] = None, **kwargs
+    data_src: DataSourceSpec,
+    context: DocmaRenderContext,
+    params: dict[str, Any] | None = None,
+    **kwargs,
 ) -> list[dict[str, Any]]:
     """
     Load data from a Postgres database.
@@ -180,7 +183,10 @@ def postgres_loader(
 # ------------------------------------------------------------------------------
 @data_provider('duckdb')
 def duckdb_loader(
-    data_src: DataSourceSpec, context: DocmaRenderContext, params: dict[str, Any] = None, **kwargs
+    data_src: DataSourceSpec,
+    context: DocmaRenderContext,
+    params: dict[str, Any] | None = None,
+    **kwargs,
 ) -> list[dict[str, Any]]:
     """
     Load data from a DuckDB database.
@@ -264,7 +270,10 @@ def get_lava_db_conn(conn_id: str, realm: str):
 # ------------------------------------------------------------------------------
 @data_provider('lava')
 def lava_loader(
-    data_src: DataSourceSpec, context: DocmaRenderContext, params: dict[str, Any] = None, **kwargs
+    data_src: DataSourceSpec,
+    context: DocmaRenderContext,
+    params: dict[str, Any] | None = None,
+    **kwargs,
 ) -> list[dict[str, Any]]:
     """
     Load data via a lava connector.

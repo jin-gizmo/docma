@@ -231,7 +231,7 @@ class PackageReader(ABC, BaseLoader):
         raise NotImplementedError('read_bytes')
 
     @abstractmethod
-    def namelist(self, base: Path | str = None) -> Iterator[Path]:
+    def namelist(self, base: Path | str | None = None) -> Iterator[Path]:
         """Get an iterator over file names under the specified base directory."""
         raise NotImplementedError('namelist')
 
@@ -275,9 +275,10 @@ class DirPackageReader(PackageReader):
         src_path = self.path / relative_path(self.path, file)
         return src_path.read_bytes()
 
-    def namelist(self, base: Path | str = None) -> Iterator[Path]:
+    def namelist(self, base: Path | str | None = None) -> Iterator[Path]:
         """Get an iterator over file names under the specified base directory."""
         root = self.path / relative_path(self.path, base) if base else self.path
+        p: Path  # Won't be a zipfile.Path because we are in DirPackageReader not Zip...
         for p in walkpath(root):
             yield p.relative_to(self.path)
 
@@ -310,10 +311,11 @@ class ZipPackageReader(PackageReader):
 
         return self._zip.read(str(file))
 
-    def namelist(self, base: Path | str = None) -> Iterator[Path]:
+    def namelist(self, base: Path | str | None = None) -> Iterator[Path]:
         """Get an iterator over file names under the specified base directory."""
         base_path = zipfile.Path(self._zip, str(base or '').rstrip('/') + '/')
         for p in walkpath(base_path):
+            # TODO: Warning: `at` is a constructor arg and is not documented.
             yield Path(p.at)  # noqa
 
     def exists(self, file: Path | str) -> bool:

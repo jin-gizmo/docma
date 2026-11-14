@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Callable
+
 import jsonschema
 import pytest  # noqa
 from jsonschema import ValidationError
@@ -53,7 +55,9 @@ test_data = [
 
 # ------------------------------------------------------------------------------
 @pytest.mark.parametrize('func, format_, value, expected', test_data)
-def test_json_format_checkers_au_company_ids_direct(func, format_, value: str | int, expected):
+def test_json_format_checkers_au_company_ids_direct(
+    func: Callable, format_, value: str | int, expected
+):
     """Test the checker by direct invocation."""
     assert func(value) is expected
 

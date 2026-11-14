@@ -12,13 +12,15 @@ from docma.commands.__common__ import marshal_rendering_params
 
 # ------------------------------------------------------------------------------
 # noinspection PyUnusedLocal
-def test_cli_command_no_docstring():
+def test_cli_command_no_help():
 
-    with pytest.raises(Exception, match='must have a docstring'):
+    with pytest.raises(Exception, match='must have a help_ attribute'):
 
         @CliCommand.register('no-docstring')
         class TestCommand(CliCommand):
-            def execute(self, args: Namespace) -> None:
+
+            @staticmethod
+            def execute(args: Namespace) -> None:
                 pass
 
 
