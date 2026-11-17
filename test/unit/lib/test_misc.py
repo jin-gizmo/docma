@@ -5,6 +5,7 @@ from __future__ import annotations
 from argparse import ArgumentParser
 from collections.abc import Sequence
 from zoneinfo import ZoneInfo
+from copy import deepcopy
 
 import pytest
 
@@ -47,21 +48,49 @@ def test_css_id(s, expected):
             {'a': 'A'},
         ),
         (
-            [{'a': 'A'}, {'b': 'B'}],
+            [
+                {'a': 'A'},
+                {'b': 'B'},
+            ],
             {'a': 'A', 'b': 'B'},
         ),
         (
-            [{'a': {'aa': 'A'}}, {'a': 'AA'}, {'b': 'B'}],
+            [
+                {'a': {'aa': 'A'}},
+                {'a': 'AA'},
+                {'b': 'B'},
+            ],
             {'a': 'AA', 'b': 'B'},
         ),
         (
-            [{}, {'a': {'aa': 'A', 'bb': 'BB'}}, {'a': {'aa': {'aaa': 'AAA'}}}, {'b': 'B'}],
-            {'a': {'aa': {'aaa': 'AAA'}, 'bb': 'BB'}, 'b': 'B'},
+            [
+                {},
+                {'a': {'aa': 'A', 'bb': 'BB'}},
+                {'a': {'aa': {'aaa': 'AAA'}}},
+                {'b': 'B'},
+            ],
+            {
+                'a': {'aa': {'aaa': 'AAA'}, 'bb': 'BB'},
+                'b': 'B',
+            },
         ),
     ],
 )
 def test_deep_update_dict_ok(dicts: Sequence[dict], expected) -> None:
+    original_dicts = [deepcopy(d) for d in dicts]
     assert deep_update_dict(*dicts) == expected
+    # Make sure we have not mutated any source dicsts except the first (target) dict.
+    for before, after in zip(original_dicts[1:], dicts[1:]):
+        assert before == after
+
+
+def test_deep_update_dict_result_not_aliased() -> None:
+    """Test that we haven't exposed any source dict to downstream modifiation."""
+    src = {'a': {'aa': {'aaa': 'AAA'}}}
+    src_orig = deepcopy(src)
+    result = deep_update_dict({}, src)
+    result['a']['aa']['aaa'] = 'changed'
+    assert src == src_orig
 
 
 @pytest.mark.parametrize(
@@ -180,7 +209,7 @@ def test_str2bool_ok(s, expected):
 )
 def test_str2bool_bad(s, exc):
     with pytest.raises(exc):
-        str2bool(s)
+        str2bool(s)  # noqa
 
 
 # ------------------------------------------------------------------------------

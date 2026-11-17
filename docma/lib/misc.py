@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
-from typing import Any
+from typing import Any, AnyStr
 
 import colorama
 import weasyprint
@@ -36,6 +36,14 @@ def deep_update_dict(*d: dict) -> dict:
     """
     Deep update dictionaries into the first one.
 
+    !!! warning
+        This is an internal utility that meets the needs of docma, not a
+        general-purpose deep merge. Dicts from the second argument onwards are
+        never mutated, and every dict that enters the result is rebuilt, so no
+        nested dict is shared with the sources. Non-dict values (lists, sets,
+        modules, connections, callables and so on) are stored by reference and
+        not copied. Dict subclasses are flattened to plain dicts.
+
     :param d:   Dictionaries to merge.
     :return:    The first dict in the sequence containing the merged dictionary.
 
@@ -47,7 +55,10 @@ def deep_update_dict(*d: dict) -> dict:
             if k2 in d1 and isinstance(d1[k2], dict) and isinstance(v2, dict):
                 update2(d1[k2], v2)
             else:
-                d1[k2] = v2
+                # Take care not to include input dicts by reference to prevent
+                # mutation. Deepcopy is tempting here but it won't work. Some
+                # member objects cannt be deep copied (e.g. Python modules).
+                d1[k2] = deep_update_dict({}, v2) if isinstance(v2, dict) else v2
 
     if not all(isinstance(dd, dict) for dd in d if dd):
         raise TypeError('Expected a dictionary')
@@ -290,6 +301,8 @@ class StoreNameValuePair(argparse.Action):
         if not isinstance(values, list):
             values = [values]
         for val in values:
+            if not isinstance(val, str):
+                raise TypeError(f'{self.__class__.__name__}: Expected str, got {type(val)}')
             try:
                 n, v = val.split('=', 1)
             except ValueError as e:
@@ -309,8 +322,10 @@ def load_font(name: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageF
 
 
 # ------------------------------------------------------------------------------
-def chunks(s: str | bytes, size: int = CHUNK_SIZE) -> Iterator[str | bytes]:
+def chunks(s: AnyStr, size: int = CHUNK_SIZE) -> Iterator[AnyStr]:
     """Yield successive chunks from a string."""
 
     for i in range(0, len(s), size):
+        # Pycharm cluelessness
+        # noinspection bad-return
         yield s[i : i + size]
