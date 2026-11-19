@@ -6,10 +6,10 @@ from collections.abc import Callable
 from decimal import Decimal
 from enum import Enum
 from functools import cached_property
-from typing import Any
+from typing import Annotated, Any
 
 import jsonschema
-from pydantic import BaseModel, ConfigDict, Field, constr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from referencing.jsonschema import EMPTY_REGISTRY
 
 from docma.exceptions import DocmaDataProviderError
@@ -18,26 +18,33 @@ from docma.lib.jsonschema import FORMAT_CHECKER
 from docma.lib.misc import str2bool
 
 # ------------------------------------------------------------------------------
-NameTypeString = constr(pattern='^[a-zA-Z][a-zA-Z0-9_]*$')
+NameTypeString = Annotated[str, StringConstraints(pattern='^[a-zA-Z][a-zA-Z0-9_]*$')]
+NonEmptyString = Annotated[str, StringConstraints(min_length=1)]
+
+# Stash for use where we've redefined a builtin within a class.
+_str, _int, _float, _bool = str, int, float, bool
+
+# Hail mary if we cannot determine paramstyle from connection object.
+DEFAULT_PARAMSTYLE = 'format'
 
 
 # ------------------------------------------------------------------------------
 class QueryParameterType(Enum):
     """Allow for some basic type casting in query parameters."""
 
-    def __new__(cls, value: str, cast: Callable):
+    # Can't use str as type hint here because we've redefined it
+    def __new__(cls, value: _str, cast: Callable):
         """Allow our values to have an associated type cast function."""
         obj = object.__new__(cls)
         obj._value_ = value
         obj.cast = cast
         return obj
 
-    # Order is important if we are redefining value of a type e.g. str
-    string = 'string', str
-    str = 'str', str  # noqa: A003
-    integer = 'integer', int
-    int = 'int', int  # noqa: A003
-    float = 'float', float  # noqa: A003
+    string = 'string', _str
+    str = 'str', _str  # noqa: A003
+    integer = 'integer', _int
+    int = 'int', _int  # noqa: A003
+    float = 'float', _float  # noqa: A003
     decimal = 'decimal', Decimal
     boolean = 'boolean', str2bool  # noqa: A003
     bool = 'bool', str2bool  # noqa: A003
@@ -71,20 +78,26 @@ class DocmaQuerySpecification(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
     name: str
-    description: constr(min_length=1)
-    parameters: list[QueryParameter] = Field(None, description='A list of query parameters')
-    query: constr(min_length=1)
-    row_schema: dict[str, Any] = Field(None, alias='schema')
+    description: NonEmptyString
+    parameters: list[QueryParameter] | None = Field(None, description='A list of query parameters')
+    query: NonEmptyString
+    row_schema: dict[str, Any] | None = Field(None, alias='schema')
     options: QueryOptions = Field(default_factory=QueryOptions)
 
     # --------------------------------------------------------------------------
     @field_validator('row_schema')  # noqa
     @classmethod
-    def _(cls, value: dict[str, Any]) -> dict[str, Any]:
+    def _(cls, value: dict[str, Any] | None) -> dict[str, Any] | None:
         """Validate row schema."""
+
+        # Handle explicitly set row_schema = None
+        if value is None:
+            return value
 
         validator_cls = jsonschema.validators.validator_for(value)
         try:
+            # It is ok to use the abstract class here
+            # noinspection bad-argument-type
             validator_cls.check_schema(value)
         except (jsonschema.ValidationError, jsonschema.SchemaError) as e:
             raise ValueError(f'Bad row schema: {e}') from e
@@ -92,7 +105,7 @@ class DocmaQuerySpecification(BaseModel):
 
     # --------------------------------------------------------------------------
     @cached_property
-    def row_checker(self) -> jsonschema.Validator:
+    def row_checker(self) -> jsonschema.Validator | None:
         """Row validator for data coming from the database."""
         return (
             jsonschema.validators.validator_for(self.row_schema)(
@@ -114,14 +127,15 @@ class DocmaQuerySpecification(BaseModel):
         self,
         context: DocmaRenderContext,
         params: dict[str, Any] | None = None,
-        paramstyle: str = 'format',
+        paramstyle: str | None = None,
     ) -> tuple[str, list] | tuple[str, dict[str, Any]]:
         """
         Prepare a query from a query specification.
 
         :param context:     Document rendering context.
         :param params:      Additional rendering parameters.
-        :param paramstyle:  DBAPI 2.0 paramstyle.
+        :param paramstyle:  DBAPI 2.0 paramstyle. Defaults to the value of
+                            DEFAULT_PARAMSTYLE.
 
         :return:    For named param styles: A tuple:
                     (rendered query text, dict of rendered param values)
@@ -131,6 +145,9 @@ class DocmaQuerySpecification(BaseModel):
                     values get fed directly to a DBAPI 2.0 cursor.execute() so
                     they need to be in the right format for the respective paramstyle.
         """
+
+        if not paramstyle:
+            paramstyle = DEFAULT_PARAMSTYLE
 
         query_txt = context.render(self.query, {'docma': {'paramstyle': paramstyle}}, params)
 

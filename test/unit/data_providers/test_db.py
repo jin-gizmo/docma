@@ -440,9 +440,24 @@ def test_lava_loader_no_realm_fail(dirs, env, tc, monkeypatch):
 
 
 # ------------------------------------------------------------------------------
-def test_get_paramstyle_from_conn_duckdb(tc):
+def test_get_paramstyle_from_conn_duckdb():
+    assert duckdb
     with duckdb.connect() as conn:
         assert get_paramstyle_from_conn(conn) == duckdb.paramstyle
+
+
+def test_get_paramstyle_from_conn_none():
+    assert get_paramstyle_from_conn(None) is None
+
+def test_get_paramstyle_from_conn_psql(tc, env):
+    import pg8000
+    conn_info = {
+        param: env[f'{tc.postgres.id}_{param}'.upper()]
+        for param in ('host', 'port', 'database', 'user', 'password', 'database')
+    }
+    conn = postgress_connect(ConnectionInfo(**conn_info))
+    assert get_paramstyle_from_conn(conn) == pg8000.paramstyle
+
 
 
 # ------------------------------------------------------------------------------
