@@ -45,8 +45,6 @@ def docma_url_fetcher(purl: ParseResult, context: DocmaRenderContext) -> dict[st
     # reprsented as a list. We don't want that so we collapse single-item lists
     # back to just the value.
     options = dict(parse_qs(purl.query))
-    for k, v in options.items():
-        if len(v) == 1:
-            options[k] = v[0]
+    flattened_options = {k: v[0] if len(v) == 1 else v for k, v in options.items()}
 
-    return gen(options=options, context=context)
+    return gen(options=flattened_options, context=context)

@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from io import BytesIO
-from typing import Any
+from typing import Annotated, Any
 
 import qrcode
-from pydantic import BaseModel, ConfigDict, PositiveInt, conint
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt
 
 from docma.jinja import DocmaRenderContext
 from .__common__ import content_generator
@@ -20,13 +20,13 @@ class QrCodeOptions(BaseModel):
 
     text: str
     box: PositiveInt = 10
-    border: conint(ge=4) = 4
+    border: Annotated[int, Field(ge=4)] = 4
     fg: str = 'black'
     bg: str = 'white'
 
 
 # ------------------------------------------------------------------------------
-# noinspection PyUnusedLocal
+# noinspection unused-parameter
 @content_generator('qrcode', QrCodeOptions)
 def qrc(options: QrCodeOptions, context: DocmaRenderContext) -> dict[str, Any]:
     """

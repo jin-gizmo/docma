@@ -2,7 +2,7 @@
 altair
 argcomplete
 babel
-beautifulsoup4
+beautifulsoup4>=4.13
 boto3
 cachetools
 colorama

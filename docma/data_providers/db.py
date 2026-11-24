@@ -54,7 +54,7 @@ class ConnectionInfo(BaseModel):
     user: str
     password: str
     database: str
-    ssl: str = Field(default=None, exclude=True)
+    ssl: str | None = Field(default=None, exclude=True)
 
     @model_validator(mode='before')
     @classmethod
@@ -71,7 +71,7 @@ class ConnectionInfo(BaseModel):
 
     @computed_field
     @property
-    def ssl_context(self) -> SSLContext:  # noqa
+    def ssl_context(self) -> SSLContext | None:
         """Compute ssl context."""
         return SSLContext() if str2bool(self.ssl or False) else None
 

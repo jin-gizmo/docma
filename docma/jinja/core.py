@@ -104,7 +104,7 @@ class DocmaRenderContext:
 
     tpkg: PackageReader
     params: dict[str, Any] = field(default_factory=dict)
-    env: DocmaJinjaEnvironment = None
+    env: DocmaJinjaEnvironment | None = None
 
     # --------------------------------------------------------------------------
     def __post_init__(self):
@@ -131,6 +131,7 @@ class DocmaRenderContext:
         params = (
             deep_update_dict({}, self.params, *args, kwargs) if any((args, kwargs)) else self.params
         )
+        # noinspection unresolved-references
         return self.env.from_string(s).render(**params)
 
     @render.register
@@ -146,4 +147,5 @@ class DocmaRenderContext:
         params = (
             deep_update_dict({}, self.params, *args, kwargs) if any((args, kwargs)) else self.params
         )
+        # noinspection unresolved-references
         return [self.env.from_string(s).render(**params) for s in v]

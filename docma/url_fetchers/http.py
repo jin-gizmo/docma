@@ -16,7 +16,7 @@ from docma.url_fetchers import url_fetcher
 
 
 # ------------------------------------------------------------------------------
-# noinspection PyUnusedLocal
+# noinspection unused-parameter
 @lru_cache(maxsize=10)
 @url_fetcher('http', 'https')
 def http_url_fetcher(purl: ParseResult, context: DocmaRenderContext) -> dict[str, Any]:

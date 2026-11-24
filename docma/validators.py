@@ -68,6 +68,9 @@ def _config(content: bytes):
     if params_schema:
         LOG.debug('Validating parameter schema')
         params_validator_cls = jsonschema.validators.validator_for(params_schema)
+        # Pycharm objects to calling class method on a protocol but at runtime
+        # this is always a concrete class so no problem.
+        # noinspection bad-argument-type
         params_validator_cls.check_schema(params_schema)
 
     # Transitional warning until locale becomes mandatory
@@ -98,6 +101,8 @@ def _charts(content: bytes):
         schema = chart_spec['$schema']
     except KeyError:
         raise DocmaPackageError('No $schema defined')
+    # The cache on get_url() confuses Pycharm.
+    # noinspection bad-argument-type
     schema = json.loads(get_url(schema))
     alt.Chart.validate(chart_spec, schema)
 

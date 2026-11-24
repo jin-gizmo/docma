@@ -24,7 +24,7 @@ from .__common__ import DataSourceSpec, data_provider
 
 
 # ------------------------------------------------------------------------------
-# noinspection PyUnusedLocal
+# noinspection unused-parameter
 @data_provider('params')
 def params_loader(
     data_src: DataSourceSpec, context: DocmaRenderContext, **kwargs

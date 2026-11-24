@@ -23,7 +23,7 @@ def s3resource():
 
 
 # ------------------------------------------------------------------------------
-# noinspection PyUnusedLocal
+# noinspection unused-parameter
 @url_fetcher('s3')
 def s3_url_fetcher(purl: ParseResult, context: DocmaRenderContext) -> dict[str, Any]:
     """

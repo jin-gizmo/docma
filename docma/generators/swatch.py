@@ -29,7 +29,7 @@ class SwatchOptions(BaseModel):
 
 
 # ------------------------------------------------------------------------------
-# noinspection PyUnusedLocal
+# noinspection unused-parameter
 @content_generator('swatch', SwatchOptions)
 def swatch(options: SwatchOptions, context: DocmaRenderContext) -> dict[str, Any]:
     """

@@ -1,4 +1,4 @@
-personal_ws-1.1 en 123 
+personal_ws-1.1 en 129 
 ABN
 ACN
 AUD
@@ -27,6 +27,7 @@ MIRN
 MVA
 MVArh
 Makefile
+Makehelp
 Mena
 MenaG
 NMI
@@ -46,6 +47,7 @@ SSM
 Schemas
 TLDR
 TTF
+Trivy
 TrueType
 URI
 WOFF
@@ -68,6 +70,7 @@ css
 csv
 datetime
 datetimes
+dev
 distro
 dmy
 docma
@@ -86,6 +89,7 @@ kwargs
 libphonenumber
 loopcontrols
 macOS
+makefile
 md
 mdy
 mkdocs
@@ -108,6 +112,7 @@ qrcode
 readably
 renderer
 repo
+req
 schemas
 sql
 src
@@ -120,5 +125,6 @@ uncompiled
 underlaid
 url
 vega
+virtualenv
 ymd
 zsh

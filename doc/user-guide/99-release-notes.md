@@ -6,7 +6,7 @@
 #### Version 3.0.0
 
 *   A breaking change was made to the URL fetcher system in
-    [WeasyPrint v70](https://github.com/Kozea/WeasyPrint/releases/tag/v70.0)/.
+    [WeasyPrint v70](https://github.com/Kozea/WeasyPrint/releases/tag/v70.0).
     Thanks to Alex Boul for making the changes in docma to accommodate this.
 
 *   A new `completion` sub-command has been added to the docma CLI to generate
@@ -19,11 +19,44 @@
 *   Some incremental enhancements to the build process have been done. Type
     `make` to see help. Examples include:
 
-        *   Better makefile help
-            (See [Makehelp](https://github.com/jin-gizmo/makehelp).
-        *   Addition of security scanning with [Trivy](https://trivy.dev).
-        *   Prequisites checking (See [req](https://github.com/jin-gizmo/req).
-        *   Improved support for upgrading the dev virtualenv.
+    *   Better makefile help
+        (See [Makehelp](https://github.com/jin-gizmo/makehelp)).
+    *   Addition of security scanning with [Trivy](https://trivy.dev).
+    *   Prerequisites checking (See [req](https://github.com/jin-gizmo/req)).
+    *   Improved support for upgrading the dev virtualenv with `make upgrade`.
+
+*   A change has been made to the process of appending HTML documents to a base
+    HTML document.  Previously, any non-HEAD content outside the scope of a BODY
+    element, was placed outside of the enclosing `<HTML>` / `</HTML>` envelope
+    in the resulting document. Now, this rogue content is appended to the BODY
+    of the resulting document. The situation should not arise at all in
+    well-formed HTML but at least now the result has a better chance of being
+    valid HTML.
+
+*   A number of, largely cosmetic, changes have been made to improve type hints
+    and static type analysis. [^Rant]
+
+
+[^Rant]:
+    `<RANT>`
+
+    On the whole, type hinting in Python is probably a good thing but
+    we're now in danger of having too much of a good thing as Python enters its
+    Rococo.
+
+    What was once a minimal language extension that provided genuine benefits is
+    rapidly becoming an overbearing language in its own right.
+
+    Enough already.
+
+    For a horrible example of what can happen, have a look at C. Something that
+    was lean and beautiful in K&R is now an encrusted mess after committees got
+    their gums into it.
+
+    I feel better now.
+
+    `</RANT>`
+
 
 ## Version 2
 

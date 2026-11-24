@@ -31,10 +31,10 @@ under the `docma` key.
 | template | | An object containing information about the document template.|
 | --> description | | The `description` field from the [template configuration file](#template-configuration-file).|
 | --> doc\_no |(2)| The document number in the list being included in the final document, starting at 1. |
-| --> document |(2)| The path for the source document being processed. This is a pathlib `Path()` instance.|
+| --> document |(2)| The path for the source document being processed. This is a `pathlib.Path()` instance.|
 | --> id   | | The `id` field from the [template configuration file](#template-configuration-file).|
 | --> overlay\_id |(3) | The ID of the current overlay set being rendered. |
-| --> overlay\_path |(3) | The path for the current overlay file being rendered. This is a pathlib `Path()` instance.|
+| --> overlay\_path |(3) | The path for the current overlay file being rendered. This is a `pathlib.Path()` instance.|
 | --> page |(2) | The starting page number for the current document with respect to the final output document. This may be useful for manipulating page numbering in multipart documents. Or not.|
 | --> version | | The `version` field from the [template configuration file](#template-configuration-file).|
 | version  | | The **docma** version. |

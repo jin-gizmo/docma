@@ -31,6 +31,13 @@ the first part before the colon). The URL fetchers handle a range of non-standar
 | [file](#scheme-file)   | Interface to access files contained within the compiled document template. |
 | [s3](#scheme-s3)       | Interface to access files from AWS S3.                                     |
 
+For example, the following image reference would obtain the content from an
+object in S3:
+
+```html
+<IMG src="s3://my-bucket/some/prefix/image.png">
+```
+
 !!! note
     The **docma** URL fetcher interface is easily expandable to handle other
     schemes. See [URL Fetchers](#url-fetchers).

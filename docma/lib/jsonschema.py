@@ -92,10 +92,10 @@ class JsonSchemaBuiltinsResolver(PluginResolver):
     def resolve(self, name: str) -> PluginType | None:
         """Resolve a plugin name into a callable or return None."""
 
-        if name not in self._checkers:
+        try:
+            func, raises = self._checkers[name]
+        except KeyError:
             return None
-
-        func, raises = self._checkers.get(name)
 
         # ----------------------------------------
         def wrapped(instance: Any) -> bool:

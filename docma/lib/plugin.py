@@ -157,9 +157,8 @@ class PluginRouter(MutableMapping[str, PluginType]):
         """
 
         ckey = self._canonical(key)
-        if (
-            deprecation := getattr(plugin, '_plugin_deprecation', None)
-        ) and ckey not in self._warned:
+        deprecation: str | None = getattr(plugin, '_plugin_deprecation', None)
+        if deprecation and ckey not in self._warned:
             warn(
                 f'Plugin {key} is deprecated. {deprecation}',
                 category=DeprecationWarning,

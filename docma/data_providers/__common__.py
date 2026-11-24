@@ -125,16 +125,16 @@ class DataSourceSpec:
         """Return string representation of data source specification."""
         return ';'.join((self.type, self.location, self.query or '', self.target or '')).rstrip(';')
 
-    def __eq__(self, other: DataSourceSpec) -> bool:
+    def __eq__(self, other: object) -> bool:
         """Test for equality."""
 
-        return all(
-            (
-                self.type == other.type,
-                self.location == other.location,
-                self.query == other.query,
-                self.target == other.target,
-            )
+        if not isinstance(other, DataSourceSpec):
+            return NotImplemented
+        return (
+            self.type == other.type
+            and self.location == other.location
+            and self.query == other.query
+            and self.target == other.target
         )
 
 

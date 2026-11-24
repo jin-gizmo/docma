@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from argparse import Namespace
 from contextlib import contextmanager
@@ -10,11 +11,27 @@ from importlib import resources
 from pathlib import Path
 
 from babel import default_locale
+from cookiecutter.exceptions import FailedHookException
 from cookiecutter.main import cookiecutter
 
 import docma
 from docma.lib.misc import StoreNameValuePair
 from .__common__ import CliCommand
+
+
+# ------------------------------------------------------------------------------
+class HookFailureFilter(logging.Filter):
+    """Filter to suppress stack traces in cookiecutter hook failures."""
+
+    def filter(self, record):  # noqa A003
+        """Suppress stack traces in cookiecutter hook failures."""
+        if record.name == 'cookiecutter.hooks' and record.msg.startswith(
+            'Stopping generation because '
+        ):
+            record.exc_info = None
+            record.exc_text = None
+
+        return True
 
 
 # ------------------------------------------------------------------------------
@@ -75,25 +92,31 @@ class New(CliCommand):
 
         template_path = resources.files(docma).joinpath('resources', 'cookiecutter')
 
+        # Cookiecutter prints horrible stack traces so we filter them out.
+        logging.getLogger('cookiecutter.hooks').addFilter(HookFailureFilter())
+
         # We want to make the docma package available to the cookiecutter
         # validation scripts. As cookiecutter runs in a subprocess we need to
         # mutate PYTHONPATH.
-        # noinspection PyUnresolvedReferences
-        with (
-            pythonpath_prepended(resources.files(docma).parent.resolve()),
-            resources.as_file(template_path) as template_dir,
-        ):
-            new_dir = cookiecutter(
-                str(template_dir),
-                overwrite_if_exists=False,
-                extra_context={
-                    'locale': default_locale(),
-                    'template_id': d.stem,
-                    'template_src_dir': args.directory,
-                }
-                | args.params,
-                no_input=args.no_input,
-            )
+        try:
+            # noinspection PyUnresolvedReferences
+            with (
+                pythonpath_prepended(resources.files(docma).parent.resolve()),
+                resources.as_file(template_path) as template_dir,
+            ):
+                new_dir = cookiecutter(
+                    str(template_dir),
+                    overwrite_if_exists=False,
+                    extra_context={
+                        'locale': default_locale(),
+                        'template_id': d.stem,
+                        'template_src_dir': args.directory,
+                    }
+                    | args.params,
+                    no_input=args.no_input,
+                )
+        except FailedHookException:
+            raise Exception('Failed to create new docma template')
         print(f'Created {new_dir}')
 
 

@@ -24,7 +24,7 @@ from datetime import UTC, datetime
 from io import BytesIO
 from logging import getLogger
 from pathlib import Path
-from typing import Any, NoReturn
+from typing import Any, NoReturn, cast
 from urllib.parse import urlparse, urlunparse
 
 import altair as alt
@@ -408,21 +408,17 @@ def embed_img(
     :return:        True if an image was embedded, False otherwise.
     """
 
-    src = img_tag.get('src')
+    # Some HTML attributes can be AttributeValueList but "src" and "alt" can't -- these are strings
+    src = cast(str | None, img_tag.get('src'))
+    alt_ = cast(str, img_tag.get('alt', ''))
     if not src:
-        raise DocmaPackageError(
-            f'Missing or empty "src" attribute for IMG tag on line {img_tag.sourceline}'
-            f' (alt="{img_tag.get("alt", "")}")'
-        )
+        raise DocmaPackageError(f'Missing or empty "src" attribute for IMG tag (alt="{alt_}")')
 
     if src.startswith('data:image/'):
-        LOG.debug(
-            'Found embedded image on line %s (alt="%s")', img_tag.sourceline, img_tag.get('alt')
-        )
+        LOG.debug('Found embedded image (src="%s ...", alt="%s")', src[:20], alt_)
         return False
 
     src_purl = urlparse(src)
-    content = None
     # For images accessible via http(s), we embed them if they:
     #   - are not too big and not too small
     #   - don't have an override preventing embedding
@@ -433,39 +429,39 @@ def embed_img(
     #   - True -- Force embedding
     if src_purl.scheme in ('http', 'https'):
         try:
-            embed_override = str2bool(img_tag['data-docma-embed'])
+            if not (embed_override_s := img_tag['data-docma-embed']):
+                raise ValueError('Value is missing or empty')
+            # Some tagd have attributes that can be AttributeValueList but IMG can't: str | None
+            # noinspection bad-argument-type
+            embed_override = str2bool(embed_override_s)
         except KeyError:
             embed_override = None
         except Exception as e:
             raise DocmaPackageError(
-                f'Bad data-docma-embed value for IMG tag on line {img_tag.sourceline}: {e}'
-            )
+                f'Bad data-docma-embed value for IMG tag (src="{src}"): {e}'
+            ) from e
         if embed_override is False:
-            LOG.debug('Image tag on line %s has embed disabled (%s)', img_tag.sourceline, src)
+            LOG.debug('Image tag embed disabled (src="%s")', src)
             return False
 
         if not embed_override and src_purl.query:
             # Don't embed where there is a query in URL by default
-            LOG.debug(
-                "Image tag on line %s won't be embedded due to query (%s)", img_tag.sourceline, src
-            )
+            LOG.debug('Image tag won\'t be embedded due to query (src="%s")', src)
             return False
 
         # This is a candidate for embedding. Get image size
         response = url_fetcher(src)
-        with closing(response) as res:
-            content = res.read()
+        with closing(response):
+            content = response.read()
         if not embed_override and not min_size <= len(content) <= max_size:
-            LOG.debug(
-                'Image tag on line %s outside embeddable size range (%s)', img_tag.sourceline, src
-            )
+            LOG.debug('Image tag outside embeddable size range (src="%s")', src)
             return False
     else:
         response = url_fetcher(src)
-        with closing(response) as res:
-            content = res.read()
+        with closing(response):
+            content = response.read()
 
-    LOG.debug('Image tag on line %s will be embedded (%s)', img_tag.sourceline, src)
+    LOG.debug('Image tag will be embedded (src="%s")', src)
 
     img_tag['src'] = IMG_SRC_TEMPLATE.render(
         img_type=response.content_type,
@@ -526,9 +522,8 @@ def safe_render_path(path: str, context: DocmaRenderContext, *args: dict[str, An
     """
 
     rendered_path = []
-    params = deep_update_dict({}, context.params, *args)
     for path_component in path.split('/'):
-        s = context.env.from_string(path_component).render(**params)
+        s = context.render(path_component, *args)
         if s and not SAFE_PATH_COMPONENT_RE.match(s):
             raise ValueError(f'Bad path component: {path_component}')
         rendered_path.append(s)
@@ -724,7 +719,7 @@ def coalesce_docma_render_params(config, *d: dict[str, Any]) -> dict[str, Any]:
     :return:        A unified rendering parameter dictionary.
     """
 
-    # noinspection PyUnusedLocal
+    # noinspection unused-parameter
     def no_docma_data_here(*args, **kwargs) -> NoReturn:
         """Create a place holder for docma.data()."""
         raise DocmaPackageError('docma.data() cannot be used here')
@@ -776,8 +771,6 @@ def render_template_to_pdf(
         src_type: str, location: str, query: str | None = None, params: dict[str, Any] | None = None
     ) -> list[dict[str, Any]]:
         """Provide the Jinja renderer with access to the data providers subsystem."""
-        if not render_params:
-            raise DocmaPackageError('docma.data cannot be used here')
         data_src = DataSourceSpec(src_type, location, query)
         return load_data(data_src, context, params=params)
 
@@ -873,16 +866,17 @@ def render_template_to_pdf(
 def set_metadata_html(html: BeautifulSoup, metadata: DocumentMetadata, context: DocmaRenderContext):
     """Set the metadata in a HTML doc."""
 
-    if not html.head:
+    head = html.head
+    if head is None:
         head = html.new_tag('head')
-        html.html.insert(0, head)
+        (html.html or html).insert(0, head)
 
     for k, v in metadata.as_dict('html').items():
         for t in html.find_all('meta', attrs={'name': k}):
             LOG.debug('Deleting existing tag %s', t)
             t.decompose()
 
-        html.head.append(html.new_tag('meta', attrs={'name': k, 'content': context.render(v)}))
+        head.append(html.new_tag('meta', attrs={'name': k, 'content': context.render(v)}))
         LOG.debug('Adding meta tag %s=%s', k, v)
 
 
@@ -905,8 +899,6 @@ def render_template_to_html(
         src_type: str, location: str, query: str | None = None, params: dict[str, Any] | None = None
     ) -> list[dict[str, Any]]:
         """Provide the Jinja renderer with access to the data providers subsystem."""
-        if not render_params:
-            raise DocmaPackageError('docma.data cannot be used here')
         data_src = DataSourceSpec(src_type, location, query)
         return load_data(data_src, context, params=params)
 
@@ -945,12 +937,12 @@ def render_template_to_html(
             context.params['docma']['template']['document'] = doc.src
             context.params['docma']['template']['document_path'] = Path(doc.path)
             context.params['docma']['template']['doc_no'] = doc_no
-            if not html_soup:
+            if html_soup is None:
                 html_soup = document_to_html(doc.src, context)
             else:
                 html_append(html_soup, document_to_html(doc.src, context))
 
-        if not doc_no:
+        if html_soup is None:
             # No documents were selected!
             raise DocmaPackageError('No documents were selected')
 

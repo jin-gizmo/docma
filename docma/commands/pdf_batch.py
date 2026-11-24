@@ -70,16 +70,17 @@ class PdfBatch(CliCommand):
             ),
         )
 
+        cpu_count = os.cpu_count() or 1
         self.argp.add_argument(
             '-n',
             '--nproc',
             type=int,
             metavar='PROCESS-COUNT',
-            default=os.cpu_count(),
+            default=cpu_count,
             action='store',
             help=(
                 'Number of processes to use for rendering the batch.'
-                f' Defaults to the CPU count ({os.cpu_count()}).'
+                f' Defaults to the CPU count ({cpu_count}).'
             ),
         )
 

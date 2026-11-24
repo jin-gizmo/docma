@@ -32,7 +32,7 @@ READERS = {
 
 
 # ------------------------------------------------------------------------------
-# noinspection PyUnusedLocal
+# noinspection unused-parameter
 @data_provider('file')
 def file_loader(
     data_src: DataSourceSpec, context: DocmaRenderContext, **kwargs

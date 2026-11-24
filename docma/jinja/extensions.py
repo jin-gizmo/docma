@@ -22,7 +22,9 @@ def jext(cls: type[Extension]) -> type[Extension]:
     """Register Jinja extensions."""
 
     if not issubclass(cls, Extension):
-        raise TypeError(f'Extension {cls} must be a subclass of {Extension.__module__}.Extension')
+        raise TypeError(
+            f'Extension {cls.__name__} must be a subclass of {Extension.__module__}.Extension'
+        )
     custom_extensions.append(cls)
     return cls
 
@@ -135,7 +137,7 @@ class StoreGlobalsExtension(Extension):
         return nodes.CallBlock(call, [], [], []).set_lineno(lineno)
 
     # --------------------------------------------------------------------------
-    # noinspection PyUnusedLocal
+    # noinspection unused-parameter
     def _store_multiple(self, assignments, lineno, caller):
         """Store multiple values in the globals namespace."""
 

@@ -1,7 +1,11 @@
 # Makefile to build doco.
 
+SHELL:=/bin/bash
 dist=../dist
 
+.DELETE_ON_ERROR:
+
+export PATH:=../etc:$(PATH)
 export PYTHONPATH=..
 
 USER_GUIDE=docma-user-guide
@@ -32,11 +36,15 @@ clean:
 	$(RM) -r $(dist)/doc
 
 # Markdown as a single file.
-$(dist)/doc/$(USER_GUIDE).md: $(MARKDOWN_SRC) $(IMAGES)
+ZZZ-$(dist)/doc/$(USER_GUIDE).md: $(MARKDOWN_SRC) $(IMAGES)
 	@echo Generating $@
 	@mkdir -p $(dist)/doc
 	@find user-guide -name '*.md' -print0 | sort -z | xargs -0 -n1 sed -e '1s/^/\n/' > $@
 	@cp -r img $(dist)/doc
+
+$(dist)/doc/$(USER_GUIDE).md: $(MARKDOWN_SRC) $(IMAGES)
+	md-merge --dir user-guide > $@
+	cp -RL img $(dist)/doc
 
 # Generate prepared source area for published docs
 %.site: %.md $(shell find mkdocs)
