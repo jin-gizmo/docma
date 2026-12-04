@@ -370,7 +370,7 @@ def main() -> int:
             if out_fp:
                 out_fp.close()
             fname = f'{md.heading_number}-{sanitise(md.nav)}.md'
-            out_fp = open(os.path.join(args.dir, fname), 'w')  # noqa SIM115
+            out_fp = open(os.path.join(args.dir, fname), 'w')  # noqa: SIM115
             # TODO: This currently works at l1 only
             nav.append({md.nav: fname})
 

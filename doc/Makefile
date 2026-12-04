@@ -1,12 +1,17 @@
 # Makefile to build doco.
 
-SHELL:=/bin/bash
-dist=../dist
+repo_base=..
 
-.DELETE_ON_ERROR:
+include $(repo_base)/etc/make/common.mk
+include $(repo_base)/etc/make/help.mk
 
-export PATH:=../etc:$(PATH)
-export PYTHONPATH=..
+# ------------------------------------------------------------------------------
+#+ Docma Documentation
+#- While you can do make from this directory, it is recommended to do it from
+#- the repo base directory.
+# ------------------------------------------------------------------------------
+
+export PYTHONPATH=$(repo_base)
 
 USER_GUIDE=docma-user-guide
 
@@ -19,50 +24,47 @@ GIT_BRANCH:=$(shell git branch --show-current)
 DOCS=$(patsubst %,$(dist)/doc/$(USER_GUIDE).%,$(FORMATS))
 CUSTOM_DICT=$(CURDIR)/.aspell-dict
 
-DOCMA_VERSION=$(shell cat ../docma/VERSION)
 
 # This gets picked up in the custom mkdocs footer template
 export md_footer_rhs:=v$(DOCMA_VERSION)
 
 all:	doc
 
+## Build the user guide.
 doc:	user-guide
 
 user-guide: DOC_TITLE=Docma User Guide
 user-guide: $(DOCS)
 
 
+## Remove the generated documentation.
 clean:
 	$(RM) -r $(dist)/doc
 
 # Markdown as a single file.
-ZZZ-$(dist)/doc/$(USER_GUIDE).md: $(MARKDOWN_SRC) $(IMAGES)
-	@echo Generating $@
+$(dist)/doc/$(USER_GUIDE).md: $(MARKDOWN_SRC) $(IMAGES) _venv_is_on
 	@mkdir -p $(dist)/doc
-	@find user-guide -name '*.md' -print0 | sort -z | xargs -0 -n1 sed -e '1s/^/\n/' > $@
-	@cp -r img $(dist)/doc
-
-$(dist)/doc/$(USER_GUIDE).md: $(MARKDOWN_SRC) $(IMAGES)
 	md-merge --dir user-guide > $@
 	cp -RL img $(dist)/doc
 
 # Generate prepared source area for published docs
-%.site: %.md $(shell find mkdocs)
+%.site: %.md $(shell find mkdocs) _venv_is_on
 	@echo Generating $@
 	@( \
 		$(RM) -r "$@" ; \
 		cp -RL mkdocs "$@" ; \
-		../etc/jinja -p version="$(DOCMA_VERSION)" mkdocs/docs/index.md > "$@/docs/index.md" ; \
-		../etc/md-split --config "$@/mkdocs.yml" --dir "$@/docs" $< ; \
+		jinja -p version="$(DOCMA_VERSION)" mkdocs/docs/index.md > "$@/docs/index.md" ; \
+		md-split --config "$@/mkdocs.yml" --dir "$@/docs" $< ; \
 	)
 
-# Serve the user guide on port 8000 for local review
-preview: $(dist)/doc/$(USER_GUIDE).site
+## Serve the user guide on port 8000 for local review
+preview: $(dist)/doc/$(USER_GUIDE).site _venv_is_on
 	mkdocs serve -f $</mkdocs.yml --open
 
-_publish: $(dist)/doc/$(USER_GUIDE).site
+_publish: $(dist)/doc/$(USER_GUIDE).site _venv_is_on
 	mkdocs gh-deploy -f $</mkdocs.yml --clean
 
+## Publish the user guide to GitHub pages.
 ifeq ($(GIT_BRANCH),master)
 publish: _publish
 
@@ -71,7 +73,7 @@ publish:
 	$(error User guide must be published from "master" not "$(GIT_BRANCH)")
 endif
 	
-# Spell check the user guide
+## Spell check the user guide.
 spell:
 	@for i in $$(find user-guide -name '*.md') ; \
 	do \

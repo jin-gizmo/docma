@@ -68,7 +68,7 @@ docma new demo
 ```
 
 This will ask a few configuration questions and then create a new
-[docma document template](#document-templates). The only questions that will
+**docma** [document template](#document-templates). The only questions that will
 require an answer are `description` and `owner`. The defaults are fine for the
 other questions.
 

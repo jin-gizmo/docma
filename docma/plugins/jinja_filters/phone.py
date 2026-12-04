@@ -52,10 +52,10 @@ PHONE_NUMBER_FORMATS: dict[str, int] = {
 @pass_context
 def phone(
     ctx: jinja2.runtime.Context,
-    number: str,
+    number: str | int,
     region: str | None = None,
     *,
-    format: str | None = None,  # noqa A002
+    format: str | None = None,  # noqa: A002
 ):
     """
     Format a phone number.

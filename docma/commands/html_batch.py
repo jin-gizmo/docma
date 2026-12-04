@@ -15,6 +15,7 @@ import yaml
 from tqdm import tqdm
 
 from docma.config import LOGNAME
+from docma.exceptions import DocmaCommandError
 from docma.lib.misc import deep_update_dict
 from .__common__ import CliCommand, add_rendering_param_args
 
@@ -134,7 +135,6 @@ class HtmlBatch(CliCommand):
         """Execute the CLI command with the specified arguments."""
 
         from docma import safe_render_path
-        from docma.config import LOGNAME
         from docma.data_providers import DataSourceSpec, load_data
         from docma.docma_core import PKG_CONFIG_FILE, coalesce_docma_render_params
         from docma.jinja import DocmaRenderContext
@@ -157,6 +157,8 @@ class HtmlBatch(CliCommand):
             )
             context = DocmaRenderContext(tpkg, render_params)
             batch_data = load_data(data_source_spec, context)
+            if not batch_data:
+                raise DocmaCommandError('No batch data returned')
 
             # We need to create a full rendering context for the data source spec
             # specified on the command line used to generate iteration data.

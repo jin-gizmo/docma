@@ -8,7 +8,7 @@ from contextlib import suppress
 from functools import cache
 from logging import getLogger
 from pathlib import Path
-from ssl import SSLContext
+from ssl import PROTOCOL_TLS_CLIENT, SSLContext
 from typing import Any
 
 import boto3
@@ -73,7 +73,7 @@ class ConnectionInfo(BaseModel):
     @property
     def ssl_context(self) -> SSLContext | None:
         """Compute ssl context."""
-        return SSLContext() if str2bool(self.ssl or False) else None
+        return SSLContext(PROTOCOL_TLS_CLIENT) if str2bool(self.ssl or False) else None
 
 
 # ------------------------------------------------------------------------------
@@ -256,6 +256,9 @@ def get_lava_db_conn(conn_id: str, realm: str):
             conn.close()
         except Exception as _e:
             LOG.warning('Failed to close lava connection %s @ %s : %s', conn_id, realm, _e)
+
+    if get_pysql_connection is None:
+        raise DocmaDataProviderError('lava is not available (not installed?)')
 
     LOG.debug('Connecting via lava to %s @ %s', conn_id, realm)
     try:

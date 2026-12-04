@@ -9,7 +9,7 @@ templates.
 docma --help
 ```
 
-It supports the following sub-commands.
+It supports the following subcommands.
 
 | Command    | Description                                                       |
 |------------|-------------------------------------------------------------------|
@@ -17,12 +17,13 @@ It supports the following sub-commands.
 | completion | Generate the command line completion script. See [Command Line Completion](#command-line-completion).|
 | html       | Render a document template to PDF.                                |
 | html-batch | Render a batch of HTML documents from a single document template. |
+| html-batch | Render a batch of HTML documents from a single document template. |
 | info       | Print information about a document template.                      |
 | new        | Create a new **docma** template source directory.                 |
 | pdf        | Render a document template to PDF.                                |
-| pdf-batch  | Render a batch of PDF documents from a single document template.  |
+| version    | Print **docma** version information.                                  |
 
-Each sub-command has its own help:
+Each subcommand has its own help:
 
 ```bash
 docma compile --help

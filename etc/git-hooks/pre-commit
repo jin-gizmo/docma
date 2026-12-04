@@ -67,7 +67,7 @@ if [ "$PYTHON_CHECKS" == "yes" ]
 then
 	# Look for Python files not ending in .py
 	HIDDEN_PYTHON=$(
-		find . -type f -perm -u=x ! -name '*.py' ! -name '*.sh' ! -path './venv/*' \
+		find . -type f -perm -u=x ! -name '*.py' ! -name '*.sh' ! -path './venv*/*' \
 			! -path './.??*/*' ! -path './doc/*' ! -path './untracked/*' \
 			! -path './dist/*' ! -path './*egg-info*' \
 			! -path './test/*' \

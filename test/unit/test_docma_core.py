@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import logging
 from time import sleep
 from urllib.error import URLError
@@ -15,7 +16,7 @@ from docma.docma_core import *
 from docma.exceptions import DocmaPackageError, DocmaUrlFetchError
 from docma.jinja import DocmaRenderContext
 from docma.lib.packager import PackageReader, PackageWriter
-from docma.version import __version__
+from docma.version import __version__, __version_info__
 from utils import squish_html
 
 
@@ -38,7 +39,7 @@ def test_template_version_info(tmp_path):
     assert (tmp_path / PKG_INFO_FILE).exists()
     with PackageReader.new(tmp_path) as tpkg:
         pkg_info = read_template_version_info(tpkg)
-        assert pkg_info['docma_format_version'] == DOCMA_FORMAT_VERSION
+        assert pkg_info['docma_format_version'] == __version_info__['template']['write']
         assert pkg_info['docma_compiler_version'] == __version__
 
         check_template_version_info(tpkg)
@@ -55,14 +56,16 @@ def test_template_version_info_bad_version(tmp_path, monkeypatch, caplog, capsys
         write_template_version_info(tpkg)
 
     # Now force the version number not to match when we check it.
-    monkeypatch.setattr(docma.docma_core, 'DOCMA_FORMAT_VERSION', DOCMA_FORMAT_VERSION + 1)
+    version_info = copy.deepcopy(__version_info__)
+    version_info['template']['read'] = [-1, -2]
+    monkeypatch.setattr(docma.docma_core, '__version_info__', version_info)  # noqa
     logger = logging.getLogger(LOGNAME)
     with caplog.at_level(logging.INFO, logger=LOGNAME):
         with PackageReader.new(tmp_path) as tpkg:
             check_template_version_info(tpkg)
             logger.warning('-- log message push --')
         sleep(0.5)  # Kludge because pytest caplog is craplog (timing issues)
-        assert 'may not be compatible with expected version' in caplog.text
+        assert 'may not be compatible with supported version(s) (-1, -2)' in caplog.text
 
 
 # ------------------------------------------------------------------------------
@@ -250,7 +253,8 @@ def test_get_template_info_ok(dirs, tmp_path):
     compile_template(dirs.templates / 'test1.src', str(tmp_path))
     with PackageReader.new(tmp_path) as tpkg:
         pkg_info = get_template_info(tpkg)
-        assert pkg_info['docma_format_version'] == DOCMA_FORMAT_VERSION
+        assert pkg_info['docma_format_version'] == __version_info__['template']['write']
+        assert pkg_info['docma_format_version'] in __version_info__['template']['read']
         assert pkg_info['docma_compiler_version'] == __version__
 
 

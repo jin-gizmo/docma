@@ -17,8 +17,8 @@ currency values:
 For example:
 
 *   One Australian dollar would appear in Australia as `$1.00`.
-*   One Australian dollar would appear in the US as `A$1.00`
-*   One Australian dollar would appear in France as `1,00 AU$`
+*   One Australian dollar would appear in the US as `A$1.00`.
+*   One Australian dollar would appear in France as `1,00 AU$`.
 
 For the **docma** filter, the currency (AUD in the example above) can be
 specified in one of two ways:

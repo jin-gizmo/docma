@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 from docma.config import IMPORT_CACHE_SIZE
 from docma.exceptions import DocmaImportError
 
-_CONTENT_IMPORTERS = {}
+_CONTENT_IMPORTERS: dict[str, Callable] = {}
 
 
 # ------------------------------------------------------------------------------

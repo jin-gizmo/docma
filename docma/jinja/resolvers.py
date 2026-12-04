@@ -13,8 +13,8 @@ from contextlib import suppress
 from datetime import datetime
 
 import jinja2.runtime
-from babel.core import get_global  # noqa
-from babel.numbers import decimal, format_currency  # noqa
+from babel.core import get_global
+from babel.numbers import decimal, format_currency
 from jinja2 import pass_context
 
 from docma.lib.plugin import PluginResolver, PluginType
@@ -181,13 +181,11 @@ class DateFormatResolver(PluginResolver):
 
         def date_format_specific_checker(value: str) -> bool:
             """Create a format specific checker."""
-            if not isinstance(value, str):
-                value = str(value)
+            value = str(value)  # Templates may pass a non-string, e.g. an int like 20261128
             for sep in '', '/', '_', '.', '-':
                 with suppress(ValueError):
                     datetime.strptime(value, fmt_strptime.replace('/', sep))
                     return True
-            else:
-                return False
+            return False
 
         return date_format_specific_checker

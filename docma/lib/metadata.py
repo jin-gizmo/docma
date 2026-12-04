@@ -83,7 +83,8 @@ class DocumentMetadata(MutableMapping):
         """Implement core dict methods."""
         return str(self._attrs)
 
-    def as_dict(self, format: str = None) -> dict[str, Any]:  # noqa A002
+    # noinspection shadowing-builtins
+    def as_dict(self, format: str | None = None) -> dict[str, Any]:  # noqa: A002
         """
         Return a dictionary with all attributes.
 

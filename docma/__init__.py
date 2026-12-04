@@ -1,6 +1,5 @@
-# ruff: noqa D404
 """
-This is the primary docma API for compiling and rendering document templates.
+Primary docma API for compiling and rendering document templates.
 
 Typical usage would be:
 
@@ -25,6 +24,8 @@ pdf.write(pdf_location)
 # mkdocstrings needs this in order to discover the API.
 from typing import TYPE_CHECKING
 
+from .version import __version__, __version_info__
+
 if TYPE_CHECKING:  # pragma: no cover
     from .docma_core import (
         compile_template,
@@ -34,7 +35,6 @@ if TYPE_CHECKING:  # pragma: no cover
         render_template_to_pdf,
         safe_render_path,
     )
-    from .version import __version__
 
 # ------------------------------------------------------------------------------
 # These imports are pretty heavy duty. We don't want to pre-emptively import
@@ -47,7 +47,6 @@ _LAZY_IMPORTS = {
     'render_template_to_html': ('docma_core', 'render_template_to_html'),
     'render_template_to_pdf': ('docma_core', 'render_template_to_pdf'),
     'safe_render_path': ('docma_core', 'safe_render_path'),
-    '__version__': ('version', '__version__'),
 }
 
 
@@ -56,7 +55,7 @@ def __getattr__(name):
     try:
         module_name, attr_name = _LAZY_IMPORTS[name]
     except KeyError:
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+        raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
 
     from importlib import import_module
 
@@ -67,13 +66,14 @@ def __getattr__(name):
 
 
 __all__ = [
+    '__version__',
+    '__version_info__',
     'compile_template',
     'get_template_info',
     'read_template_version_info',
     'render_template_to_html',
     'render_template_to_pdf',
     'safe_render_path',
-    '__version__',
 ]
 
 

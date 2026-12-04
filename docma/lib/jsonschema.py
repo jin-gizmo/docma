@@ -50,7 +50,8 @@ class PluginFormatChecker(FormatChecker):
         self.checkers = self._router
 
     # --------------------------------------------------------------------------
-    def check(self, instance: Any, format: str) -> None:  # noqa A002
+    # noinspection shadowing-builtins
+    def check(self, instance: Any, format: str) -> None:  # noqa: A002
         """Check whether the instance conforms to the given format."""
 
         if format not in self._router:

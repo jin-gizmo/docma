@@ -2,14 +2,25 @@
 
 from __future__ import annotations
 
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 from setuptools import find_packages, setup
 
-__version__ = (Path(__file__).parent / 'docma' / 'VERSION').read_text().strip()
-
 REPO_URL = 'https://github.com/jin-gizmo/docma'
 REQUIRES_PYTHON = '>=3.11.0'
+
+
+# ------------------------------------------------------------------------------
+def read_version() -> str:
+    """Read __version__ from docma/version.py without importing the docma package."""
+    path = Path(__file__).parent / 'docma' / 'version.py'
+    spec = spec_from_file_location('_docma_version', path)
+    # noinspection bad-argument-type
+    module = module_from_spec(spec)
+    # noinspection unresolved-references
+    spec.loader.exec_module(module)
+    return module.__version__
 
 
 # ------------------------------------------------------------------------------
@@ -52,7 +63,7 @@ for x in ('duckdb', 'lava'):
 packages = find_packages(exclude=['tests', '*.tests', '*.tests.*', 'tests.*'])
 setup(
     name='docma',
-    version=__version__,
+    version=read_version(),
     packages=packages,
     entry_points={
         'console_scripts': find_cli_entry_points(*(p for p in packages if p.endswith('.cli')))

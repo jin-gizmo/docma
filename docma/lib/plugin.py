@@ -109,12 +109,13 @@ class Plugin:
         def decorate(func: PluginType) -> PluginType:
             """Annotate the callable."""
 
-            func._plugin_id = name  # noqa: SLF001
-            func._plugin_names = {name.lower()}.union(a.lower() for a in aliases)  # noqa: SLF001
-            func._plugin_types = (  # noqa: SLF001
+            target: Any = func  # Let us attach attributes without mypy objecting
+            target._plugin_id = name  # noqa: SLF001
+            target._plugin_names = {name.lower()}.union(a.lower() for a in aliases)  # noqa: SLF001
+            target._plugin_types = (  # noqa: SLF001
                 {plugin_types} if isinstance(plugin_types, str) else set(plugin_types)
             )
-            func._plugin_deprecation = deprecation  # noqa: SLF001
+            target._plugin_deprecation = deprecation  # noqa: SLF001
             return func
 
         return decorate
@@ -137,7 +138,7 @@ class PluginRouter(MutableMapping[str, PluginType]):
         # Internal cache. Also allows later addition of plugins (__setitem__)
         self._plugins: dict[str, PluginType | None] = {}
         # Keep track of deprecation warnings to avoid duplicate warnings.
-        self._warned = set()
+        self._warned: set[str] = set()
 
     # --------------------------------------------------------------------------
     @staticmethod

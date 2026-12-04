@@ -14,6 +14,7 @@ import yaml
 from tqdm import tqdm
 
 from docma.config import LOGNAME
+from docma.exceptions import DocmaCommandError
 from docma.lib.logging import setup_logging
 from docma.lib.misc import deep_update_dict
 from .__common__ import CliCommand, add_rendering_param_args, marshal_rendering_params
@@ -181,7 +182,6 @@ class PdfBatch(CliCommand):
         """Execute the CLI command with the specified arguments."""
 
         from docma import safe_render_path
-        from docma.config import LOGNAME
         from docma.data_providers import DataSourceSpec, load_data
         from docma.docma_core import PKG_CONFIG_FILE, coalesce_docma_render_params
         from docma.jinja import DocmaRenderContext
@@ -201,6 +201,8 @@ class PdfBatch(CliCommand):
             )
             context = DocmaRenderContext(tpkg, render_params)
             batch_data = load_data(data_source_spec, context)
+            if not batch_data:
+                raise DocmaCommandError('No batch data returned')
             # We don't need to pass the full context params to the workers as
             # they will create their own. They just need the CLI params and
             # the batch row data.

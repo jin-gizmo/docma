@@ -7,14 +7,22 @@
 
 *   A breaking change was made to the URL fetcher system in
     [WeasyPrint v70](https://github.com/Kozea/WeasyPrint/releases/tag/v70.0).
-    Thanks to Alex Boul for making the changes in docma to accommodate this.
+    Thanks to Alex Boul for making the changes in **docma** to accommodate this.
 
-*   A new `completion` sub-command has been added to the docma CLI to generate
-    command completion scripts for common shells (**zsh**, **bash** etc.).
-    See [Command Line Completion](#command-line-completion).
+*   A new `completion` subcommand has been added to the **docma** CLI to
+    generate command completion scripts for common shells (**zsh**, **bash**
+    etc.).  See [Command Line Completion](#command-line-completion).
 
-*   Start-up performance for the docma CLI has improved significantly thanks to
-    switching to lazy imports on the big packages.
+*   A new `version` subcommand has been added to the **docma** CLI. This
+    supersedes the `-v`/`--version` option which is now deprecated and will be
+    removed in the next (minor) release. Use `docma version` instead.
+    Additional information about **docma** template format versions is printed
+    using `docma version --all`. This also clarifies the distinction between the
+    **docma** (code) version and the **docma** template format version. Docma
+    v2.* and v3.0.0 use the same v2 template format.
+
+*   Start-up performance for the **docma** CLI has improved significantly thanks
+    to switching to lazy imports on the big packages.
 
 *   Some incremental enhancements to the build process have been done. Type
     `make` to see help. Examples include:
@@ -33,7 +41,16 @@
     well-formed HTML but at least now the result has a better chance of being
     valid HTML.
 
-*   A number of, largely cosmetic, changes have been made to improve type hints
+*   A number of changes have been made to the **docma** docker image:
+
+    *   Python 3.14 is used (previously 3.12).
+    *   The base image has switched from Amazon Linux 2023 (full) to its minimal 
+        incarnation. This has no impact on **docma** itself.
+    *   Dockerfiles are included for a Python 3.14 (slim) image base for those
+        that prefer a Debian foundation, as well as for the full Amazon Linux
+        2023 base. `make help` explains how to access these.
+
+*   A number of largely cosmetic changes have been made to improve type hints
     and static type analysis. [^Rant]
 
 
@@ -42,18 +59,18 @@
 
     On the whole, type hinting in Python is probably a good thing but
     we're now in danger of having too much of a good thing as Python enters its
-    Rococo.
+    Rococo period.
 
     What was once a minimal language extension that provided genuine benefits is
     rapidly becoming an overbearing language in its own right.
+
+    Don't get me started on generics and the match / case footgun.
 
     Enough already.
 
     For a horrible example of what can happen, have a look at C. Something that
     was lean and beautiful in K&R is now an encrusted mess after committees got
     their gums into it.
-
-    I feel better now.
 
     `</RANT>`
 

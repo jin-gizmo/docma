@@ -198,7 +198,7 @@ reference:
 
 | Parameter | Type | Required | Description |
 |-|-|-|------------------------|
-| data | String | No | A [docma data source specification](#data-sources-in-docma). This argument can be repeated if multiple data sources are required.  If not specified, the file referenced by the `spec` parameter must contain all of the required data. |
+| data | String | No | A **docma** [data source specification](#data-sources-in-docma). This argument can be repeated if multiple data sources are required.  If not specified, the file referenced by the `spec` parameter must contain all of the required data. |
 | format | String | No | Either `svg` (the default) or `png`. Stick to `svg` if at all possible.|
 | spec | String | Yes | The name of the file in the compiled document template that contains the Vega-Lite specification for the chart. The contents can be either YAML or JSON. |
 | ppi | Integer | No | (`png` format only) Pixels-per-inch resolution of the generated image. Default 72. |

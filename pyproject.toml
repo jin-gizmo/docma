@@ -36,6 +36,8 @@ lint.select = [
     'ERA',  # Commented out code
     'PL',
     'RUF',
+    'PGH004',  # Malformed noqa
+
 ]
 
 lint.ignore = [
@@ -49,7 +51,6 @@ lint.ignore = [
     'S607',  # Starting a process with a partial path. This annoying if you need PATH
     'S608',  # SQL injection -- disabled temporarily -- will come back to this.
 
-    'ICN001',  # Naming datetime as dt, not needed
     'B904',  # Whining about raise ... from err
     'PIE790',  # Unnecessary pass. I like pass, so up yours.
     'T201',  # print found -- ridiculous.
@@ -67,10 +68,10 @@ lint.ignore = [
 
     'RUF100',  # Unused `noqa` directive
     'RUF012',  # Temporary -- to be re-enabled: Mutable class attributes should be annotated with `typing.ClassVar`
-    # 'RUF013',  # Temporary -- to be re-enabled: PEP 484 prohibits implicit `Optional`
     'ICN001', # Total BS -- `datetime` should be imported as `dt`'. What nutjob came up with this?
 ]
 
+force-exclude = true
 exclude = [
     '.eggs',
     '.git',
@@ -96,3 +97,10 @@ quote-style = 'single'
 inline-quotes = 'single'
 multiline-quotes = 'double'
 docstring-quotes = 'double'
+
+[tool.mypy]
+allow_redefinition = true
+
+[[tool.mypy.overrides]]
+module = "weasyprint.*"
+ignore_missing_imports = true

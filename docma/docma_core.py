@@ -31,7 +31,7 @@ import altair as alt
 import jsonschema
 import weasyprint
 import yaml
-from bs4 import BeautifulSoup, Tag  # noqa
+from bs4 import BeautifulSoup, Tag
 from jinja2 import Template
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import RectangleObject
@@ -56,17 +56,16 @@ from docma.lib.jsonschema import FORMAT_CHECKER
 from docma.lib.metadata import DocumentMetadata
 from docma.lib.misc import (
     chunks,
-    datetime_pdf_format,
     deep_update_dict,
     dot_dict_set,
-    html_to_pdf,
     path_matches,
     str2bool,
 )
 from docma.lib.packager import PackageReader, PackageWriter
+from docma.lib.pdf import datetime_pdf_format, html_to_pdf
 from docma.url_fetchers import get_url_fetcher_for_scheme
 from docma.validators import validate_content
-from docma.version import __version__
+from docma.version import __version__, __version_info__
 
 __author__ = 'Murray Andrews'
 
@@ -77,7 +76,6 @@ LOG = getLogger(LOGNAME)
 
 PKG_CONFIG_FILE = 'config.yaml'
 PKG_INFO_FILE = '.docma.yaml'
-DOCMA_FORMAT_VERSION = int(__version__.split('.')[0])
 PKG_IGNORE_FILES = ('.*',)  # Glob patterns for source files to exclude from template
 
 SAFE_PATH_SYMBOLS = r'-_+=;:@%\w'  # Chars allowed in a path component
@@ -115,7 +113,7 @@ def write_template_version_info(tpkg: PackageWriter) -> None:
     """Write version information into a magic file in a compiled template package."""
 
     info = {
-        'docma_format_version': DOCMA_FORMAT_VERSION,
+        'docma_format_version': __version_info__['template']['write'],
         'docma_compiler_version': __version__,
         'created': datetime.now(UTC).strftime('%Y-%m-%dT%H:%M:%SZ'),
     }
@@ -140,12 +138,12 @@ def check_template_version_info(tpkg: PackageReader) -> None:
     except Exception as e:
         raise DocmaPackageError(f'{tpkg.path}: {e}')
 
-    if (v := template_info.get('docma_format_version')) != DOCMA_FORMAT_VERSION:
+    if (v := template_info.get('docma_format_version')) not in __version_info__['template']['read']:
         LOG.warning(
-            '%s has template version %s which may not be compatible with expected version %s',
+            '%s has template version %s which may not be compatible with supported version(s) (%s)',
             tpkg.path,
             v,
-            DOCMA_FORMAT_VERSION,
+            ', '.join(str(v) for v in __version_info__['template']['read']),
         )
 
 
@@ -432,7 +430,7 @@ def embed_img(
             if not (embed_override_s := img_tag['data-docma-embed']):
                 raise ValueError('Value is missing or empty')
             # Some tagd have attributes that can be AttributeValueList but IMG can't: str | None
-            # noinspection bad-argument-type
+            embed_override_s: str
             embed_override = str2bool(embed_override_s)
         except KeyError:
             embed_override = None

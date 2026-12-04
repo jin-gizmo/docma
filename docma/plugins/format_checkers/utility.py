@@ -3,7 +3,7 @@
 import re
 from itertools import product
 
-from babel.localedata import locale_identifiers  # noqa
+from babel.localedata import locale_identifiers
 
 from docma.lib.jsonschema import format_checker
 

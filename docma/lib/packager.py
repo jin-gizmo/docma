@@ -316,7 +316,7 @@ class ZipPackageReader(PackageReader):
         base_path = zipfile.Path(self._zip, str(base or '').rstrip('/') + '/')
         for p in walkpath(base_path):
             # TODO: Warning: `at` is a constructor arg and is not documented.
-            yield Path(p.at)  # noqa
+            yield Path(p.at)
 
     def exists(self, file: Path | str) -> bool:
         """Check if a file exists in the package."""

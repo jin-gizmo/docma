@@ -1,7 +1,19 @@
 """Version information for docma."""
 
-from importlib.resources import files
+from __future__ import annotations
 
-import docma
+__version__ = '3.0.0'
+__version_info__ = {
+    'docma': __version__,
+    'template': {
+        # This version of docma writes this template format version ...
+        'write': 2,
+        # This version of docma can read these template format versions ...
+        'read': [2],
+    },
+}
 
-__version__ = files(docma).joinpath('VERSION').read_text().strip()
+
+# ------------------------------------------------------------------------------
+if __name__ == '__main__':
+    print(__version__)

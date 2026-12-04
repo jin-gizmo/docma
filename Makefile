@@ -1,9 +1,9 @@
 # ex: cc=80,95
 
-SHELL:=/bin/bash
 
 repo_base=.
 
+include $(repo_base)/etc/make/common.mk
 include $(repo_base)/etc/make/help.mk
 
 # ------------------------------------------------------------------------------
@@ -17,27 +17,25 @@ include $(repo_base)/etc/make/help.mk
 
 HELP_CATEGORY=Getting started
 
-
+export TRIVY_DISABLE_TELEMETRY:=true
 PYTEST_WORKERS=auto
 # PYTEST_WORKERS=4
 
 # This is the name of an index server for twine uploads in ~/.pypirc
 pypi=pypi
 
+# Base image reference for the docker image. Look for docker/Dockerfile.$(base).
+base:=amzn2023-min
+
 # ------------------------------------------------------------------------------
 HIDDEN_PYTHON=$(shell \
-	find . -type f -perm -u=x ! -name '*.py' ! -name '*.sh' ! -path './venv/*' \
+	find . -type f -perm -u=x ! -name '*.py' ! -name '*.sh' ! -path './venv*/*' \
 			! -path './.??*/*' ! -path './doc/*' ! -path './untracked/*' \
-			! -path './dist/*' ! -path './*egg-info*' \
+			! -path '$(dist)/*' ! -path './*egg-info*' \
 		-print0 | xargs -r -0 file | grep 'Python script' | cut -d: -f1)
 
+.PHONY: black help _venv update check doc spell test coverage
 
-.PHONY: black help _venv_is_off _venv_is_on _venv update check doc spell test coverage
-
-DOCMA_VERSION:=$(shell cat docma/VERSION)
-DOCMA_URL=https://github.com/jin-gizmo/docma
-DOCMA_SOURCE=https://github.com/jin-gizmo/docma.git
-DOCMA_DOC=https://jin-gizmo.github.io/docma
 _URL=\033]8;;$(DOCMA_DOC)\007$(DOCMA_DOC)\033]8;;\007
 
 # .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
@@ -47,28 +45,11 @@ platform=linux/amd64,linux/arm64
 registry=localhost:5001
 # Add --progress=plain for debugging
 DOCKER_BUILD=docker buildx build --platform="$(platform)"
-BUILD_DATE=$(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 ifneq ($(registry),)
 REGISTRY=$(registry:%/=%)/
 endif
 
 # ------------------------------------------------------------------------------
-# Check virtual environment is not active
-_venv_is_off:
-	@if [ "$$VIRTUAL_ENV" != "" ] ; \
-	then \
-		echo Deactivate your virtualenv for this operation ; \
-		exit 1 ; \
-	fi
-
-_venv_is_on:
-	@if [ "$$VIRTUAL_ENV" == "" ] ; \
-	then \
-		echo Activate your virtualenv for this operation ; \
-		exit 1 ; \
-	fi
-	
-
 # Setup the virtual environment
 _venv:	_venv_is_off
 	@if [ ! -d venv ] ; \
@@ -113,8 +94,8 @@ all:	pkg docker doc
 
 ## Build the Python package (source distribution).
 pkg:	_venv_is_on
-	@mkdir -p dist
-	python3 setup.py sdist --dist-dir dist
+	@mkdir -p "$(dist)"
+	python3 setup.py sdist --dist-dir "$(dist)"
 
 ~/.pypirc:
 	$(error You need to create $@ with an index-server section for "$(pypi)")
@@ -124,29 +105,46 @@ pkg:	_venv_is_on
 ## entry in `~/.pypirc`.
 #:opt pypi
 pypi:	~/.pypirc pkg
-	twine upload -r "$(pypi)" "dist/docma-$(DOCMA_VERSION).tar.gz"
+	twine upload -r "$(pypi)" "$(dist)/docma-$(DOCMA_VERSION).tar.gz"
 
-## Build a docker image with docma installed. Add `registry=...`  to specify
-## the target registry. Use `registry=` to push to Docker Hub. Defaults to
-## `localhost:5001` provided by **jindr**.
-#:opt registry
-docker:	pkg
+## Build a docker image with docma installed.
+##
+## Add `registry=...`  to specify the target registry. Use `registry=jingizmo`
+## to push to Docker Hub. Defaults to `localhost:5001` provided by **jindr**.
+##
+## Add `base=...` to select a base image. The value must match the suffix of
+## one of the `docker/Dockerfile.*` files.
+##
+## Add `platform=...` to select the target platform(s). By default, a multiplatform
+## image is built for ARM64 and X86_64.
+#:opt registry base platform
+
+docker:	docker-img docker-check docker-scan
+
+docker-img:	docker/Dockerfile.$(base) pkg
 	( \
 		[[ "$(registry)" == localhost:* ]] && jindr --registry "$(registry)" up ; \
 		set -e ; \
 		TMP=$$(mktemp -d) ; \
 		z=1 ; \
 		trap '/bin/rm -rf $$TMP; exit $$z' 0 ; \
-		cp Dockerfile "dist/docma-$(DOCMA_VERSION).tar.gz" $$TMP ; \
+		cp "docker/Dockerfile.$(base)" $$TMP/Dockerfile ; \
+		cp "$(dist)/docma-$(DOCMA_VERSION).tar.gz" $$TMP ; \
 		$(DOCKER_BUILD) --rm --push --pull \
 			-t "$(REGISTRY)docma:$(DOCMA_VERSION)"  \
 			-t "$(REGISTRY)docma:latest" \
 			--build-arg DOCMA_VERSION="$(DOCMA_VERSION)" \
-			--label org.opencontainers.image.created="$(BUILD_DATE)" \
+			--label org.opencontainers.image.created="$(ISO_DATE)" \
 			--label org.opencontainers.image.version="$(DOCMA_VERSION)" \
 			$$TMP ; \
 		z=0 ; \
 	)
+
+docker-check:
+	docker/check-image.sh "$(REGISTRY)docma:$(DOCMA_VERSION)"
+
+docker-scan:
+	trivy image --detection-priority comprehensive "$(REGISTRY)docma:$(DOCMA_VERSION)"
 
 # ------------------------------------------------------------------------------
 #:cat User guide / documentation targets
@@ -164,7 +162,7 @@ preview:
 publish:
 
 doc spell preview publish:
-	$(MAKE) -C doc $(MAKECMDGOALS) dist=$(abspath dist)
+	$(MAKE) -C doc $(MAKECMDGOALS) dist=$(abspath $(dist))
 
 ## Update the TOC in `README.md`.
 toc:
@@ -172,7 +170,7 @@ toc:
 	tmp=$$(mktemp) ; \
 	z=1 ; \
 	trap '/bin/rm -f $$tmp; exit $$z' 0 ; \
-	etc/tocmark README.md > $$tmp || exit ; \
+	tocmark README.md > $$tmp || exit ; \
 	if cmp -s README.md $$tmp ; \
 	then \
 		echo "README.md already up to date" ; \
@@ -220,7 +218,7 @@ count:
 
 ## Remove generated components, fluff etc.
 clean:
-	$(RM) -r dist
+	$(RM) -r "$(dist)"
 	docker system prune -f
 	docker volume prune -f
 	docker network prune -f
@@ -243,13 +241,14 @@ scan-licences:
 scan-py:	_venv_is_on
 	@echo "🔵 $@"
 	@( \
+		echo "⚪️ This scan covers the current virtualenv packages" ; \
 		tmp=$$(mktemp -d) ; \
 		trap '/bin/rm -rf "$$tmp"' 0 ; \
 		pip freeze > "$$tmp/requirements.txt" ; \
 		trivy fs --scanners vuln "$$tmp/requirements.txt" ; \
 	)
 
-
+scan-docker:	docker-scan
 
 
 # ------------------------------------------------------------------------------
@@ -257,8 +256,8 @@ scan-py:	_venv_is_on
 
 ## Run the unit tests and produce a coverage report.
 coverage:
-	@mkdir -p dist/test
-	pytest --cov=. --cov-report html:dist/test/htmlcov -n "$(PYTEST_WORKERS)"
+	@mkdir -p "$(dist)/test"
+	pytest --cov=. --cov-report "html:$(dist)/test/htmlcov" -n "$(PYTEST_WORKERS)"
 
 ## Run the unit tests.
 test:

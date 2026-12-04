@@ -79,12 +79,12 @@ class CliCommand(ABC):
         self.argp.set_defaults(handler=self)
 
     # --------------------------------------------------------------------------
-    def add_arguments(self):  # noqa B027
+    def add_arguments(self):  # noqa: B027
         """Add arguments to the command handler."""
         pass
 
     # --------------------------------------------------------------------------
-    @staticmethod  # noqa B027
+    @staticmethod  # noqa: B027
     def check_arguments(args: Namespace):
         """
         Validate arguments.

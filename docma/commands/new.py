@@ -15,6 +15,7 @@ from cookiecutter.exceptions import FailedHookException
 from cookiecutter.main import cookiecutter
 
 import docma
+from docma.exceptions import DocmaCommandError
 from docma.lib.misc import StoreNameValuePair
 from .__common__ import CliCommand
 
@@ -23,7 +24,7 @@ from .__common__ import CliCommand
 class HookFailureFilter(logging.Filter):
     """Filter to suppress stack traces in cookiecutter hook failures."""
 
-    def filter(self, record):  # noqa A003
+    def filter(self, record):  # noqa: A003
         """Suppress stack traces in cookiecutter hook failures."""
         if record.name == 'cookiecutter.hooks' and record.msg.startswith(
             'Stopping generation because '
@@ -59,7 +60,7 @@ class New(CliCommand):
             .joinpath('resources', 'cookiecutter', 'cookiecutter.json')
             .read_text()
         )
-        cookie_keys = sorted(k for k in cookie_obj if not k.startswith('_'))
+        cookie_keys: list[str] = sorted(k for k in cookie_obj if not k.startswith('_'))
         self.argp.add_argument(
             '-p',
             '--param',
@@ -115,8 +116,8 @@ class New(CliCommand):
                     | args.params,
                     no_input=args.no_input,
                 )
-        except FailedHookException:
-            raise Exception('Failed to create new docma template')
+        except FailedHookException as e:
+            raise DocmaCommandError('Failed to create new docma template') from e
         print(f'Created {new_dir}')
 
 

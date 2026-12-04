@@ -1,26 +1,29 @@
 """Test the docma main CLI entry point."""
 
 import sys
+from subprocess import check_output
 
 import pytest
 
 from docma import __version__
 from docma.cli import docma
 from subprocess import check_output
+import re
 
 
 # ------------------------------------------------------------------------------
 def test_docma_cli_version(capsys, monkeypatch) -> None:
-    """Test the "version" command."""
+    """Test the deprecated "version" option."""
 
     monkeypatch.setattr(sys, 'argv', ['docma', '--version'])
 
-    # argparse will exit on it's own for --version option (grrr)
+    # argparse will exit on it's own for --version option.
     with pytest.raises(SystemExit) as exc_info:
         docma.main()
-
+    out_err = capsys.readouterr()
+    assert out_err.out.strip() == __version__
+    assert re.search('WARNING.*deprecated', out_err.err)
     assert exc_info.value.code == 0
-    assert capsys.readouterr().out.strip() == __version__
 
 
 # ------------------------------------------------------------------------------
@@ -70,7 +73,8 @@ def test_docma_cli_cmd_fail(capsys, monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(sys, 'argv', ['docma', '--no-colour', 'new', '--no-input', str(new_file)])
 
     assert docma.main() == 1
-    assert capsys.readouterr().err.strip() == f'{new_file} already exists'
+    err = capsys.readouterr().err.strip()
+    assert err.endswith(f'{new_file} already exists')
 
 
 # ------------------------------------------------------------------------------
@@ -102,5 +106,5 @@ def test_docma_cli_cmd_args_fail_validation(capsys, monkeypatch, tmp_path) -> No
 # ------------------------------------------------------------------------------
 def test_docma_cli_normal_invocation():
 
-    result = check_output([sys.executable, '-m', 'docma.cli.docma', '--version'])
+    result = check_output([sys.executable, '-m', 'docma.cli.docma', 'version'])
     assert result.decode('utf-8').strip() == __version__

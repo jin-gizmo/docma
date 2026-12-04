@@ -11,11 +11,11 @@ from pathlib import Path
 
 import argcomplete
 
+from docma import __version__
 from docma.commands import CliCommand
 from docma.config import LOGNAME
 from docma.exceptions import DocmaInternalError
 from docma.lib.logging import setup_logging
-from docma.version import __version__
 
 __author__ = 'Murray Andrews'
 
@@ -25,6 +25,25 @@ LOGLEVEL = 'warning'
 
 
 # ------------------------------------------------------------------------------
+class VersionDeprecatedAction(argparse.Action):
+    """The -v/--version option is deprecated - use the version subcommand instead."""
+
+    def __init__(self, option_strings, dest, **kwargs):
+        """Create a new VersionDeprecatedAction object."""
+        super().__init__(option_strings, dest, nargs=0, **kwargs)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        """Print the current version and exit."""
+        print(
+            f'{PROG}: WARNING: The -v/--version option is deprecated and will'
+            ' be removed in the next release. Use the "version" subcommand.',
+            file=sys.stderr,
+        )
+        print(__version__)
+        parser.exit(0)
+
+
+# ---------------------------------------------------k---------------------------
 def process_cli_args() -> argparse.Namespace:
     """
     Process the command line arguments.
@@ -34,7 +53,7 @@ def process_cli_args() -> argparse.Namespace:
 
     argp = argparse.ArgumentParser(prog=PROG, description='Manufacture documents.')
 
-    argp.add_argument('-v', '--version', action='version', version=__version__)
+    argp.add_argument('-v', '--version', action=VersionDeprecatedAction, help=argparse.SUPPRESS)
 
     # ----------------------------------------
     # Logging args
@@ -63,7 +82,7 @@ def process_cli_args() -> argparse.Namespace:
 
     # ----------------------------------------
     # Add the sub-commonads
-    subp = argp.add_subparsers(title='subcommands', required=True)
+    subp = argp.add_subparsers(title='subcommands', required=True, metavar='command')
     for cmd in sorted(CliCommand.commands.values(), key=lambda c: c.name):
         cmd(subp).add_arguments()
 

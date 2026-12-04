@@ -1,4 +1,6 @@
 scan:
+  disable-telemetry: true
+
   skip-dirs:
     - untracked
     - venv*

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-_CONTENT_COMPILERS = {}
+_CONTENT_COMPILERS: dict[str, Callable] = {}
 
 
 # ------------------------------------------------------------------------------

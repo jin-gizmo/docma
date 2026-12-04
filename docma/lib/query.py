@@ -85,7 +85,7 @@ class DocmaQuerySpecification(BaseModel):
     options: QueryOptions = Field(default_factory=QueryOptions)
 
     # --------------------------------------------------------------------------
-    @field_validator('row_schema')  # noqa
+    @field_validator('row_schema')
     @classmethod
     def _(cls, value: dict[str, Any] | None) -> dict[str, Any] | None:
         """Validate row schema."""

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-_URL_FETCHERS = {}
+_URL_FETCHERS: dict[str, Callable] = {}
 
 
 # ------------------------------------------------------------------------------

@@ -565,7 +565,7 @@ def main():
         render_params.setdefault('jinja', {})
         for k, v in builtin_params().items():
             render_params['jinja'][k] = v
-        render_params['jinja']['templates'] = args.template  # noqa
+        render_params['jinja']['templates'] = args.template
         # Add the lava specific builtins
         render_params.setdefault('lava', {})
         for k, v in lava_params().items():

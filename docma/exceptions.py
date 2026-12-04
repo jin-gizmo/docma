@@ -49,3 +49,9 @@ class DocmaUrlFetchError(DocmaError):
     """URL fetcher error."""
 
     pass
+
+
+class DocmaCommandError(DocmaError):
+    """CLI command error."""
+
+    pass

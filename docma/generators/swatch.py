@@ -22,7 +22,7 @@ class SwatchOptions(BaseModel):
     width: PositiveInt
     height: PositiveInt
     color: str = '#eeeeee'
-    text: str = None
+    text: str | None = None
     text_color: str = '#000000'
     font: str = 'Arial'
     font_size: PositiveInt = 18

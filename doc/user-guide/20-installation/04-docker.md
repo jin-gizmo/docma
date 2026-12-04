@@ -2,8 +2,14 @@
 ## Docker
 
 The [repo](https://jin-gizmo.github.io) includes support for building a docker
-container on an Amazon Linux 2023 base with **docma** installed. To build the
-image:
+container on an Amazon Linux 2023 base with **docma** installed.
+
+!!! note
+    As of v3.0.0, the default base image is Amazon Linux 2023 (Minimal). The
+    repo contains dockerfiles for the full Amazon Linux 2023 and Python 3 (slim)
+    based on Debian, if required.
+
+To build the image:
 
 ```bash
 make docker

@@ -3,7 +3,7 @@
 
 **Docma** supports the ability to generate a batch of output documents from a
 single document template using the `pdf-batch` (PDF) and `html-batch` (HTML)
-sub-commands of the [**docma** CLI](#the-docma-cli).
+subcommands of the [**docma** CLI](#the-docma-cli).
 
 The document template needs to anticipate the need for batch rendering by
 including some Jinja controlled content that will be varied for each document
@@ -38,7 +38,7 @@ docma pdf-batch -t my-template.zip \
 
 Let's examine this bit by bit.
 
-The **docma** `pdf-batch` sub-command is invoked specifying the compiled document
+The **docma** `pdf-batch` subcommand is invoked specifying the compiled document
 template:
 
 ```bash

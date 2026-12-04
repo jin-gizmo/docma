@@ -9,6 +9,11 @@ omit =
     */test/unit/utils.py
     unit/utils.py
     # unit/*
+concurrency =
+    multiprocessing
+    thread
+parallel = true
+sigterm = true
 
 [report]
 exclude_lines =

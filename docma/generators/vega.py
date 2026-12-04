@@ -41,7 +41,7 @@ class VegaOptions(BaseModel):
     scale: NonNegativeFloat = 1.0
     params: dict[str, Any] = Field(default_factory=dict)
 
-    @field_validator('params', mode='before')  # noqa
+    @field_validator('params', mode='before')
     @classmethod
     def decode_json(cls, value: Any) -> dict[str, Any]:
         """Convert params from JSON to a dict."""
@@ -54,9 +54,9 @@ class VegaOptions(BaseModel):
             return value
         raise ValueError(f'Unexpected type {type(value)}')
 
-    @field_validator('data', mode='before')  # noqa
+    @field_validator('data', mode='before')
     @classmethod
-    def listify(cls, v) -> list:  # noqa
+    def listify(cls, v) -> list:
         """Ensure data is a list."""
         return v if isinstance(v, list) else [v]
 
@@ -100,4 +100,5 @@ def vega_chart(options: VegaOptions, context: DocmaRenderContext) -> dict[str, A
         buf.seek(0)
         return {'string': buf.read(), 'mime_type': 'image/png'}
 
+    # noinspection unreachable-code
     raise DocmaInternalError(f'Unsupported chart format: {options.format}')

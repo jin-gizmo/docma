@@ -1,4 +1,4 @@
-personal_ws-1.1 en 129 
+personal_ws-1.1 en 133 
 ABN
 ACN
 AUD
@@ -9,6 +9,7 @@ ChatGPT
 CreationDate
 DBAPI
 DML
+Dockerfiles
 Dokdo
 Dorokhov
 DuckDB
@@ -73,6 +74,7 @@ datetimes
 dev
 distro
 dmy
+dockerfiles
 docma
 docma's
 docstring
@@ -117,6 +119,8 @@ schemas
 sql
 src
 stylesheets
+subcommand
+subcommands
 submodules
 timedelta
 toc
